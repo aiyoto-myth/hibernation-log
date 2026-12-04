@@ -1103,7 +1103,7 @@ if(GC_CODE){ var gs = document.createElement('script'); gs.async = true; gs.onlo
   if(VIA_EV) fireVia();
   if(af) track('aff-' + af);
   if(q.get('bought') === '1'){ trackOnce('bought-return'); if(!isPro()) setTimeout(function(){ AUTO_SCROLL = Date.now(); $('proSec').scrollIntoView(); $('proKey').focus(); }, 400); }
-  if(via.indexOf('selftest') === 0 && q.get('fire') === 'all'){ ALL_EVENTS.forEach(function(n){ track(n); }); QUEUE.push('!pv:/hibernation-log/selftest-pv'); drain(); }   // live check only; the pageview path is checked on its own path
+  if(via.indexOf('selftest') === 0 && q.get('fire') === 'all'){ setTimeout(function(){ ALL_EVENTS.forEach(function(n){ track(n); }); QUEUE.push('!pv:/hibernation-log/selftest-pv'); drain(); }, 6000); }   // 12-04: hits right after a visitor's first one were dropped (selftest1/3); the self-test waits 6 s after via-* before the rest   // live check only; the pageview path is checked on its own path
   if(!SELFTEST && (mineT().length || mineF().some(function(f){ return f.temps.length; }))) checkReturn();   // opened its own log on a later day
 })();
 /* ---------- paid pass-on links (11-30; the same block as the other tools, only its last line differs) ---------- */
