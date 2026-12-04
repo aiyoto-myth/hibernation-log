@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* 12-04 media-c: Whop's checkout can come back as ?receipt_id=…&checkout_status=success without our ?bought=1 (bizz-n18 live test). Read that as bought=1 and drop Whop's payment ids from the address, before any other script or the counter runs. */(function(){try{var q=new URLSearchParams(location.search);if(q.get('checkout_status')!=='success')return;['receipt_id','payment_id','checkout_status','status','state_id'].forEach(function(k){q.delete(k);});q.set('bought','1');history.replaceState(null,'',location.pathname+'?'+q.toString()+location.hash);}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hibernation Log · tortoise fridge hibernation weigh-in and temperature check</title>
 <meta name="description" content="For tortoises hibernating in a fridge: type each weigh-in and see at once whether the weight loss is inside the vets' 1%-a-month guideline, when it would reach 8–10%, and whether the fridge stayed at 3–7°C. Free, no sign-up.">
@@ -100,6 +101,7 @@ details summary{cursor:pointer;font-weight:650;margin-top:10px}
 footer{border-top:1.5px solid var(--line2);padding:18px 0 40px;font-size:14px}
 footer h3{font-size:16px;margin:16px 0 4px}
 footer ol{margin:4px 0 0;padding-left:20px}
+#toast button{margin-left:10px;background:#fbfdfc;color:var(--ink);border:0;border-radius:7px;padding:3px 10px;font-weight:700;cursor:pointer}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fbfdfc;padding:10px 16px;border-radius:10px;display:none;z-index:50;max-width:92vw;font-weight:600}
 dialog{border:1.5px solid var(--ink);border-radius:var(--r);padding:18px;max-width:520px;width:calc(100% - 32px);background:var(--card);color:var(--ink)}
 dialog::backdrop{background:rgba(16,32,29,.45)}
@@ -122,8 +124,10 @@ dialog .fields .w{grid-column:1/-1}
 }
 @media print{
   body{background:#fff}
-  body > *:not(#sheet){display:none!important}
-  #sheet{display:block!important;font-size:12px;color:#000}
+  header.top,.hero,.example,#proSec,.share,footer,.addw,.addt,.side .btn,.side .card:last-of-type,#btnAddT,.x,#toast,dialog{display:none!important}
+  .grid{grid-template-columns:1fr}
+  body.sheeting > *:not(#sheet){display:none!important}
+  body.sheeting #sheet{display:block!important;font-size:12px;color:#000}
   #sheet h1{font-size:22px}
   #sheet table{font-size:11px}
   #sheet .pb{page-break-before:always}
@@ -140,7 +144,7 @@ dialog .fields .w{grid-column:1/-1}
 <section class="hero">
   <div>
     <h1>Weigh your tortoise, type the grams, see if it's on track.</h1>
-    <p>For tortoises hibernating in a fridge. Each weigh-in is checked against the 1%-a-month guideline, and the log shows when the loss would reach 8–10%. Each fridge reading is checked against 3–7°C. Free, no sign-up, nothing leaves your browser.</p>
+    <p>For tortoises hibernating in a fridge. Each weigh-in is checked against the 1%-a-month guideline, and the log shows when the loss would reach 8–10%. Each fridge reading is checked against 3–7°C. Free, no sign-up, and your weights stay in your browser.</p>
   </div>
   <div class="rule">
     <div class="two">
@@ -151,7 +155,8 @@ dialog .fields .w{grid-column:1/-1}
 </section>
 
 <div class="example hide" id="noSave" role="alert" style="background:var(--redbg);border-color:var(--red)"><span>This browser isn't keeping your log (private window or blocked site data). Use "Save a backup file" at the bottom before you close the page.</span></div>
-<div class="example hide" id="exBar"><span><b>This is an example tortoise</b> so you can see what the log does. Your own tortoises replace it.</span><button class="btn" id="btnStart">Start with my tortoise</button></div>
+<div class="example hide" id="exBar"><span><b>This is an example tortoise</b> so you can see what the log does. Your own tortoises replace it.</span><span class="row"><button class="btn" id="btnStart">Start with my tortoise</button><button class="btn ghost" id="btnFridgeOnly">Just the fridge for now</button></span></div>
+<div class="example hide" id="bkBar" style="background:var(--icebg);border-color:var(--ice)"><span id="bkText"></span><button class="btn" id="btnBackup2">Save a backup file</button></div>
 
 <div class="grid">
   <main id="torts" aria-live="polite"></main>
@@ -199,7 +204,7 @@ dialog .fields .w{grid-column:1/-1}
 <footer>
   <div class="row" style="justify-content:space-between">
     <div class="row"><button class="btn small ghost" id="btnBackup">Save a backup file</button><label class="btn small ghost" for="fileIn" style="cursor:pointer">Load a backup</label><input type="file" id="fileIn" accept=".json,application/json" class="hide"></div>
-    <span>Your log stays in this browser. Nothing is sent anywhere.</span>
+    <span>Your weights and readings never leave this browser. The page counts anonymous visits and button presses (GoatCounter, no cookies).</span>
   </div>
   <h3>Where the numbers come from</h3>
   <ol>
@@ -220,6 +225,7 @@ dialog .fields .w{grid-column:1/-1}
       <div><label class="f" for="fIn">Date into the fridge</label><input type="date" id="fIn" required></div>
       <div><label class="f" for="fWeeks">Planned weeks asleep</label><input type="number" id="fWeeks" min="1" max="30" step="1" inputmode="numeric" placeholder="e.g. 8"></div>
       <div><label class="f" for="fFridge">Fridge</label><select id="fFridge"></select></div>
+      <div><label class="f" for="fOut">Woke up on <span style="font-weight:400">(leave empty while asleep)</span></label><input type="date" id="fOut"></div>
       <p class="w" style="margin:0;font-size:14px">Use the weight on the day it goes into the fridge, after the wind-down fast and the last bath. Every percentage is worked out from this number.</p>
     </div>
     <div id="edMsg" class="err"></div>
@@ -229,7 +235,7 @@ dialog .fields .w{grid-column:1/-1}
     </div>
   </form>
 </dialog>
-<datalist id="spList"><option value="Hermann's"><option value="Horsfield (Russian)"><option value="Spur-thighed (Greek)"><option value="Marginated"><option value="Box turtle"><option value="Desert tortoise"></datalist>
+<datalist id="spList"><option value="Hermann's"><option value="Horsfield (Russian)"><option value="Spur-thighed (Greek)"><option value="Marginated"></datalist>
 
 <dialog id="imp">
   <h2>Read a thermometer file</h2>
@@ -259,6 +265,7 @@ var HL = (function(){
   function fromNum(n){ return new Date(n * 864e5).toISOString().slice(0, 10); }
   function addDays(s, n){ return fromNum(dayNum(s) + n); }
   function diff(a, b){ return dayNum(b) - dayNum(a); }
+  function numOrNull(v){ if(v === null || v === undefined || v === '' || typeof v === 'boolean') return null; v = +v; return isFinite(v) ? v : null; }
   function round(v, p){ var m = Math.pow(10, p || 0); return Math.round(v * m) / m; }
   function cToF(c){ return c * 9 / 5 + 32; }
   function fToC(f){ return (f - 32) * 5 / 9; }
@@ -281,29 +288,38 @@ var HL = (function(){
     opt = opt || {};
     var w0 = +t.w0, tol = tolerance(opt.step), out = {rows: [], tol: tol, state: 'none', why: '', pace: null, proj8: null, proj10: null, projWarn: false, wake: null, week: null, weeks: null, span: 0};
     if(!(w0 > 0) || !valid(t.inDate)) { out.state = 'setup'; return out; }
+    out.coarse = tol > w0 * GUIDE_PCT_MONTH / 100;
     var weeks = +t.planWeeks > 0 ? Math.round(+t.planWeeks) : 0;
     out.weeks = weeks || null;
     out.wake = weeks ? addDays(t.inDate, weeks * 7) : null;
-    if(valid(opt.today)){ var dd = diff(t.inDate, opt.today); out.week = dd < 0 ? 0 : Math.floor(dd / 7) + 1; out.daysIn = dd; }
-    var ws = (t.weighs || []).filter(function(w){ return valid(w.d) && +w.g > 0 && diff(t.inDate, w.d) >= 0; })
+    var endDay = valid(opt.today) ? opt.today : null;
+    if(valid(t.out)){ out.woke = t.out; if(!endDay || t.out < endDay) endDay = t.out; }
+    if(endDay){ var dd = diff(t.inDate, endDay); out.week = dd < 0 ? 0 : Math.floor(dd / 7) + 1; out.daysIn = dd; }
+    var ws = (t.weighs || []).filter(function(w){ return valid(w.d) && +w.g > 0 && diff(t.inDate, w.d) >= 0 && (!out.woke || w.d <= out.woke); })
       .slice().sort(function(a, b){ return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
+    var prevD = 0, prevG = w0;
     ws.forEach(function(w){
       var days = diff(t.inDate, w.d), g = +w.g, lossG = w0 - g, lossPct = lossG / w0 * 100,
-          allowedG = w0 * GUIDE_PCT_MONTH / 100 * days / MONTH, over = lossG - allowedG, st = 'ok', why = 'within';
+          allowedG = w0 * GUIDE_PCT_MONTH / 100 * days / MONTH, over = lossG - allowedG, st = 'ok', why = 'within',
+          span = days - prevD, stepLoss = prevG - g, stepAllowed = w0 * GUIDE_PCT_MONTH / 100 * span / MONTH,
+          stepOk = span > 0 && stepLoss - stepAllowed <= tol;   // the latest interval on its own is inside the line
       if(w.urine){ st = 'red'; why = 'urine'; }
       else if(lossPct >= TOTAL_RED){ st = 'red'; why = 'total10'; }
       else if(lossPct >= TOTAL_AMBER){ st = 'amber'; why = 'total8'; }
       else if(g > w0 + tol){ st = 'check'; why = 'gain'; }
-      else if(over > tol){ st = 'amber'; why = 'pace'; }
+      else if(over > tol){ st = 'amber'; why = stepOk && prevD > 0 ? 'paceearly' : 'pace'; }
       else if(over > 0){ why = 'scale'; }   // over the line by less than the scale can tell apart
-      out.rows.push({d: w.d, g: g, days: days, lossG: lossG, lossPct: lossPct, allowedG: allowedG, over: over, state: st, why: why, urine: !!w.urine, note: w.note || ''});
+      out.rows.push({d: w.d, g: g, days: days, lossG: lossG, lossPct: lossPct, allowedG: allowedG, over: over, state: st, why: why, urine: !!w.urine, note: w.note || '',
+                     prevD: prevD, stepLoss: stepLoss, stepDays: span});
+      prevD = days; prevG = g;
     });
     if(!out.rows.length) { out.state = 'none'; return out; }
     var last = out.rows[out.rows.length - 1];
     out.last = last; out.state = last.state; out.why = last.why;
     /* any red earlier in the season stays visible: urine passed once still means wake */
-    out.rows.forEach(function(r){ if(r.state === 'red' && out.state !== 'red'){ out.state = 'red'; out.why = r.why; out.redAt = r.d; } });
+    out.rows.forEach(function(r){ if(r.state === 'red' && out.state !== 'red'){ out.state = 'red'; out.why = r.why; out.redAt = r.d; out.redRow = r; } });
     out.span = last.days;
+    out.coarse = tol > w0 * GUIDE_PCT_MONTH / 100;   // the scale can't see a month's allowed loss
     var pts = [[0, w0]].concat(out.rows.map(function(r){ return [r.days, r.g]; }));
     var f = fit(pts);
     if(f && last.days >= 14 && out.rows.length >= 2){
@@ -315,6 +331,7 @@ var HL = (function(){
         out.proj10 = addDays(t.inDate, Math.max(0, Math.ceil(x10)));
         if(out.wake && out.proj10 <= out.wake) out.projWarn = 'ten';
         else if(out.wake && out.proj8 <= out.wake) out.projWarn = 'eight';
+        else if(!out.wake && out.pace > GUIDE_PCT_MONTH && (w0 - (f.a + f.b * last.days)) - w0 * GUIDE_PCT_MONTH / 100 * last.days / MONTH > tol) out.projWarn = 'pace';   // no wake date: still say when 8% / 10% would come
       }
     }
     return out;
@@ -323,8 +340,8 @@ var HL = (function(){
   /* fridge reading in °C: min and max for a day (one reading: both the same) */
   function tempState(minC, maxC, band){
     band = band || BAND;
-    var lo = isFinite(minC) && minC !== null && minC !== '' ? +minC : +maxC, hi = isFinite(maxC) && maxC !== null && maxC !== '' ? +maxC : +minC;
-    if(!isFinite(lo) || !isFinite(hi)) return {state: 'none', why: ''};
+    var a = numOrNull(minC), b = numOrNull(maxC), lo = a !== null ? a : b, hi = b !== null ? b : a;
+    if(lo === null || hi === null) return {state: 'none', why: ''};
     if(lo > hi){ var x = lo; lo = hi; hi = x; }
     if(lo <= COLD_RED) return {state: 'red', why: 'freeze', lo: lo, hi: hi};
     if(hi > HOT_RED) return {state: 'red', why: 'hot', lo: lo, hi: hi};
@@ -356,53 +373,68 @@ var HL = (function(){
     }
     out.push(cur.trim()); return out;
   }
-  var RE_YMD = /^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})(?:$|[ T,])/, RE_XYY = /^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4}|\d{2})(?:$|[ T,])/, RE_EPOCH = /^\d{10}(\d{3})?$/;
+  var RE_YMD = /^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})(?:$|[ T,])/, RE_XYY = /^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4}|\d{2})(?:$|[ T,])/, RE_EPOCH = /^\d{10}(\d{3})?$/,
+      RE_ZONE = /T?\d{1,2}:\d{2}(:\d{2}(\.\d+)?)?\s*(Z|[+-]\d{2}:?\d{2})$/i, RE_MON = /^[A-Za-z]{3,9}\.?\s+\d{1,2},?\s+\d{4}|^\d{1,2}\s+[A-Za-z]{3,9}\.?\s+\d{4}/;
   function pad(n){ return (n < 10 ? '0' : '') + n; }
-  function dateCell(s){ s = String(s || '').replace(/^"|"$/g, '').trim(); return RE_YMD.test(s) || RE_XYY.test(s) || RE_EPOCH.test(s); }
-  function num(s, comma){ s = String(s || '').replace(/[°℃℉]|deg|[CF]$/gi, '').trim(); if(comma) s = s.replace(',', '.'); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return +s; }
+  function localDay(dt){ return dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate()); }
+  function dateCell(s){ s = String(s || '').replace(/^"|"$/g, '').trim(); return RE_YMD.test(s) || RE_XYY.test(s) || RE_EPOCH.test(s) || (RE_MON.test(s) && !isNaN(Date.parse(s.replace(/,/g, '')))); }
+  /* a reading: "4.5", "4,5" (only a quoted cell can hold a comma in a comma file), "−1.2" (Unicode minus), "+5.0", "4.5°C" */
+  function num(s, comma){ s = String(s || '').replace(/[°℃℉]|deg/gi, '').replace(/\s*[CF]$/i, '').replace(/[−–]/g, '-').replace(/^\+/, '').trim(); if(/^-?\d+,\d+$/.test(s)) s = s.replace(',', '.'); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return +s; }
+  function unitOf(h){ return /℉|°\s*F\b|\(F\)|\bF\b|_F\b|fahrenheit/i.test(h) ? 'F' : /℃|°\s*C\b|\(C\)|\bC\b|_C\b|celsius/i.test(h) ? 'C' : null; }
 
+  /* opt: {order: 'dmy'|'mdy', unit: 'C'|'F', col: index}. Errors the page turns into a question: 'order', 'unit', 'col' (res.cols lists the choices). */
   function parseSensor(text, opt){
     opt = opt || {};
     var lines = String(text || '').replace(/^﻿/, '').split(/\r?\n/).filter(function(l){ return l.trim(); });
-    var res = {days: [], unit: null, rows: 0, skipped: 0, col: '', order: '', error: ''};
+    var res = {days: [], unit: null, rows: 0, skipped: 0, col: '', cols: [], order: '', error: ''};
     if(lines.length < 2){ res.error = 'empty'; return res; }
     var sample = lines.slice(0, 8).join('\n'), cnt = {',': (sample.match(/,/g) || []).length, ';': (sample.match(/;/g) || []).length, '\t': (sample.match(/\t/g) || []).length};
     var delim = cnt['\t'] >= cnt[','] && cnt['\t'] >= cnt[';'] && cnt['\t'] ? '\t' : cnt[';'] > cnt[','] / 2 && cnt[';'] ? ';' : ',';
-    var comma = delim !== ',';   // ";"- or tab-separated files from European settings write 4,5
     var rows = lines.map(function(l){ return splitLine(l, delim); });
-    var hi = 0;   // header row: the first row whose first data-looking date is not in column 0..n (skip title lines some loggers put on top)
+    var hi = 0;   // header row = the row just above the first row holding a date (skips title lines some apps put on top)
     for(var r = 0; r < Math.min(rows.length, 10); r++){ if(rows[r].some(dateCell)) { hi = r - 1; break; } }
     var head = hi >= 0 ? rows[hi] : [], data = rows.slice(hi + 1);
     if(!data.length){ res.error = 'nodates'; return res; }
     var dc = -1; for(var c = 0; c < data[0].length; c++) if(dateCell(data[0][c])){ dc = c; break; }
     if(dc < 0){ res.error = 'nodates'; return res; }
-    /* temperature column: by header first, then the first numeric column that isn't humidity */
-    var tc = -1;
-    head.forEach(function(h, i){ if(tc < 0 && i !== dc && /temp|°|℃|℉|celsius|fahrenheit|\btmp\b/i.test(h) && !/dew|hum|heat ?index|vpd/i.test(h)) tc = i; });
-    if(tc < 0) for(c = 0; c < data[0].length; c++){ if(c !== dc && isFinite(num(data[0][c], comma)) && !/hum|rh|%|dew|vpd/i.test(head[c] || '')){ tc = c; break; } }
-    if(tc < 0){ res.error = 'notemp'; return res; }
+    /* temperature columns: header says temperature and the first rows hold numbers; humidity, dew point, alarms left out */
+    function numeric(i){ var n = 0, k = 0; data.slice(0, 20).forEach(function(row){ k++; if(isFinite(num(row[i]))) n++; }); return k && n / k >= 0.5; }
+    var cand = [];
+    for(c = 0; c < data[0].length; c++){
+      if(c === dc || !numeric(c)) continue;
+      var h = head[c] || '';
+      if(/dew|hum|\brh\b|%|heat ?index|vpd|alarm|batt|setpoint|set point|limit/i.test(h)) continue;
+      if(!head.length || /temp|°|℃|℉|celsius|fahrenheit|\btmp\b|probe|internal|external|indoor|outdoor|sensor|ch\s?\d/i.test(h)) cand.push(c);
+    }
+    if(!cand.length){ res.error = 'notemp'; return res; }
+    res.cols = cand.map(function(i){ return {i: i, name: head[i] || ('column ' + (i + 1))}; });
+    var tc = cand[0];
+    if(cand.length > 1){
+      if(opt.col !== undefined && cand.indexOf(+opt.col) >= 0) tc = +opt.col;
+      else { res.error = 'col'; return res; }
+    }
     res.col = head[tc] || ('column ' + (tc + 1));
-    var hdr = head[tc] || '';
-    var unit = /℉|°\s*F\b|\(F\)|\bF\b|_F\b|fahrenheit/i.test(hdr) ? 'F' : /℃|°\s*C\b|\(C\)|\bC\b|_C\b|celsius/i.test(hdr) ? 'C' : null;
-    /* day-month order for 01/02/2026: decided once for the whole file */
+    var unit = unitOf(head[tc] || '') || (opt.unit === 'C' || opt.unit === 'F' ? opt.unit : null);
+    if(!unit){ res.error = 'unit'; return res; }
     var order = 'ymd', a12 = false, b12 = false, anyX = false;
     data.forEach(function(row){ var m = RE_XYY.exec(String(row[dc] || '').trim()); if(m){ anyX = true; if(+m[1] > 12) a12 = true; if(+m[2] > 12) b12 = true; } });
     if(anyX) order = a12 && !b12 ? 'dmy' : b12 && !a12 ? 'mdy' : (opt.order === 'dmy' || opt.order === 'mdy' ? opt.order : 'ambiguous');
+    if(order === 'ambiguous'){ res.order = order; res.error = 'order'; return res; }
     res.order = order;
-    var vals = [], by = {};
+    var by = {};
     data.forEach(function(row){
       var s = String(row[dc] || '').trim(), d = null, m;
-      if((m = RE_YMD.exec(s))) d = m[1] + '-' + pad(+m[2]) + '-' + pad(+m[3]);
-      else if((m = RE_XYY.exec(s)) && order !== 'ambiguous'){ var y = m[3].length === 2 ? '20' + m[3] : m[3]; d = order === 'dmy' ? y + '-' + pad(+m[2]) + '-' + pad(+m[1]) : y + '-' + pad(+m[1]) + '-' + pad(+m[2]); }
-      else if(RE_EPOCH.test(s)){ var dt = new Date(s.length === 13 ? +s : +s * 1000); d = dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate()); }
-      var v = num(row[tc], comma);
+      if(RE_ZONE.test(s) && !isNaN(Date.parse(s.replace(' ', 'T')))) d = localDay(new Date(Date.parse(s.replace(' ', 'T'))));   // a time with Z or +01:00: the keeper's own day
+      else if((m = RE_YMD.exec(s))) d = m[1] + '-' + pad(+m[2]) + '-' + pad(+m[3]);
+      else if((m = RE_XYY.exec(s))){ var y = m[3].length === 2 ? '20' + m[3] : m[3]; d = order === 'dmy' ? y + '-' + pad(+m[2]) + '-' + pad(+m[1]) : y + '-' + pad(+m[1]) + '-' + pad(+m[2]); }
+      else if(RE_EPOCH.test(s)) d = localDay(new Date(s.length === 13 ? +s : +s * 1000));
+      else if(RE_MON.test(s)){ var t = Date.parse(s.replace(/,/g, '')); if(!isNaN(t)) d = localDay(new Date(t)); }
+      var v = num(row[tc]);
       if(!d || !valid(d) || !isFinite(v)){ res.skipped++; return; }
-      res.rows++; vals.push(v);
+      res.rows++;
       var b = by[d] || (by[d] = {d: d, min: v, max: v, n: 0}); b.n++; if(v < b.min) b.min = v; if(v > b.max) b.max = v;
     });
-    if(order === 'ambiguous' && !res.rows){ res.error = 'order'; return res; }
     if(!res.rows){ res.error = 'norows'; return res; }
-    if(!unit){ var sv = vals.slice().sort(function(x, y){ return x - y; }), med = sv[Math.floor(sv.length / 2)]; unit = med > 20 ? 'F' : 'C'; res.unitGuessed = true; }
     res.unit = unit;
     res.days = Object.keys(by).sort().map(function(k){ var b = by[k]; return unit === 'F' ? {d: k, min: round(fToC(b.min), 2), max: round(fToC(b.max), 2), n: b.n} : {d: k, min: b.min, max: b.max, n: b.n}; });
     return res;
@@ -413,13 +445,14 @@ var HL = (function(){
   function clean(st){
     if(!st || typeof st !== 'object' || !Array.isArray(st.torts)) return null;
     var out = {v: 1, unit: st.unit === 'F' ? 'F' : 'C', step: +st.step > 0 && +st.step <= 50 ? +st.step : 1, example: !!st.example,
-               band: st.band && isFinite(st.band.lo) && isFinite(st.band.hi) && +st.band.lo < +st.band.hi ? {lo: +st.band.lo, hi: +st.band.hi} : {lo: BAND.lo, hi: BAND.hi},
+               band: st.band && numOrNull(st.band.lo) !== null && numOrNull(st.band.hi) !== null && +st.band.lo < +st.band.hi && +st.band.lo > COLD_RED && +st.band.hi < HOT_RED ? {lo: +st.band.lo, hi: +st.band.hi} : {lo: BAND.lo, hi: BAND.hi},
+               lastBackup: valid(st.lastBackup) ? st.lastBackup : null,
                torts: [], fridges: [], firstLog: valid(st.firstLog) ? st.firstLog : null};
     (Array.isArray(st.fridges) ? st.fridges : []).slice(0, 50).forEach(function(f){
       if(!f || typeof f !== 'object') return;
       out.fridges.push({id: str(f.id, 30) || ('f' + out.fridges.length), name: str(f.name, 60), ex: !!f.ex,
-        temps: (Array.isArray(f.temps) ? f.temps : []).filter(function(r){ return r && valid(r.d) && (isFinite(r.min) || isFinite(r.max)); }).slice(-2000)
-          .map(function(r){ var o = {d: r.d, min: isFinite(r.min) && r.min !== null && r.min !== '' ? +r.min : null, max: isFinite(r.max) && r.max !== null && r.max !== '' ? +r.max : null}; if(r.src) o.src = str(r.src, 20); return o; })});
+        temps: (Array.isArray(f.temps) ? f.temps : []).filter(function(r){ return r && valid(r.d) && (numOrNull(r.min) !== null || numOrNull(r.max) !== null); }).slice(-2000)
+          .map(function(r){ var o = {d: r.d, min: numOrNull(r.min), max: numOrNull(r.max)}; if(r.src) o.src = str(r.src, 20); return o; })});
     });
     if(!out.fridges.length) out.fridges.push({id: 'f0', name: 'Fridge', ex: false, temps: []});
     st.torts.slice(0, 200).forEach(function(t){
@@ -434,7 +467,7 @@ var HL = (function(){
   }
 
   return {MONTH: MONTH, GUIDE_PCT_MONTH: GUIDE_PCT_MONTH, TOTAL_AMBER: TOTAL_AMBER, TOTAL_RED: TOTAL_RED, BAND: BAND, COLD_RED: COLD_RED, HOT_RED: HOT_RED,
-          valid: valid, addDays: addDays, diff: diff, round: round, cToF: cToF, fToC: fToC, tolerance: tolerance, fit: fit,
+          valid: valid, numOrNull: numOrNull, addDays: addDays, diff: diff, round: round, cToF: cToF, fToC: fToC, tolerance: tolerance, fit: fit,
           analyze: analyze, tempState: tempState, tempSummary: tempSummary, parseSensor: parseSensor, clean: clean};
 })();
 /*CORE-END*/
@@ -460,7 +493,8 @@ var GC_CODE = 'hibernationlog';
 /* Letters: each recipient has their own code hl + 3 characters (hlk7q) and passes on hlk7q-s (the share button). Bulk lists: hlb + 4 digits.
    Landing event keeps the personal code (via-hlk7q / via-hlk7q-s); funnel events carry the group (.hlmail / .hlshare / .hlbmail / .hlbshare). */
 var VIA_EV = '', OWN_RE = /^(hlb\d{4}|hl[a-z0-9]{3})(-s)?$/;
-function viaGroup(v){ var m = OWN_RE.exec(v); return m ? (/^hlb\d{4}$/.test(m[1]) ? 'hlb' : 'hl') + (m[2] ? 'share' : 'mail') : v; }
+/* groups: hlb#### bulk list; hl + digit + 2 = control letters (people who'd use it themselves); hl + letter + 2 = letters to people with an audience */
+function viaGroup(v){ var m = OWN_RE.exec(v); return m ? (/^hlb\d{4}$/.test(m[1]) ? 'hlb' : /^hl\d/.test(m[1]) ? 'hlc' : 'hl') + (m[2] ? 'share' : 'mail') : v; }
 function ownCodes(){ try{ var a = JSON.parse(localStorage.getItem('hls.vias') || '[]'); return Array.isArray(a) ? a.filter(function(x){ var m = OWN_RE.exec(x); return m && !m[2]; }) : []; }catch(e){ return []; } }
 var SRC = (function(){ try{
   var q = new URLSearchParams(location.search), v = (q.get('via') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20) || (q.get('a') ? 'aff' : '');
@@ -468,8 +502,10 @@ var SRC = (function(){ try{
   var m = OWN_RE.exec(v), seen = ownCodes();
   try{ if(m && !m[2] && seen.indexOf(v) < 0){ seen.push(v); localStorage.setItem('hls.vias', JSON.stringify(seen.slice(-20))); } }catch(e){}
   if(m && m[2] && seen.indexOf(m[1]) >= 0){ VIA_EV = ''; v = m[1]; }   // own share link: still their own visit
-  if(v){ sessionStorage.setItem('hls.src', v); return viaGroup(v); }
-  return viaGroup(sessionStorage.getItem('hls.src') || '');
+  if(v){ sessionStorage.setItem('hls.src', v); if(v.indexOf('selftest') !== 0) try{ localStorage.setItem('hls.src1', JSON.stringify({v: v, t: Date.now()})); }catch(e){} return viaGroup(v); }
+  var ss = sessionStorage.getItem('hls.src'); if(ss) return viaGroup(ss);
+  try{ var o = JSON.parse(localStorage.getItem('hls.src1') || 'null'); if(o && o.v && Date.now() - o.t < 60 * 864e5) return viaGroup(String(o.v)); }catch(e){}   // came back days later: still the letter's visitor
+  return '';
 }catch(e){ return ''; } })();
 /* a letter-link visit counts once a person is there (click, key, scroll, touch, or 8 s with the page in front): mail scanners don't count */
 function fireVia(){
@@ -488,8 +524,8 @@ function fireVia(){
 function shareLink(){ var own = ownCodes(); return SITE + '?via=' + (own.length ? own[own.length - 1] + '-s' : 'share'); }
 /* funnel: open (pageview) -> tool-start -> tort-added -> weigh-added -> return-log (logged again on a later day) ; pro-view -> buy-click */
 var FUNNEL_EV = {'tool-start':1, 'tort-added':1, 'weigh-added':1, 'temp-added':1, 'return-log':1, 'weigh-3':1, 'flag-amber':1, 'flag-red':1,
-                 'vet-sheet':1, 'logger-import':1, 'pro-view':1, 'pro-limit':1, 'buy-click':1, 'bought-return':1, 'pro-unlocked':1, 'pro-gift':1, 'share-copy':1};
-var ALL_EVENTS = ['tool-start','tort-added','weigh-added','temp-added','return-log','weigh-3','flag-amber','flag-red','vet-sheet','logger-import','pro-view','pro-limit','buy-click','bought-return','pro-unlocked','pro-gift','share-copy','pro-notfound','code-miss','backup','restore','example-cleared','unit-f','import-fail'];
+                 'vet-sheet':1, 'logger-import':1, 'days-3':1, 'inapp':1, 'pro-view':1, 'pro-limit':1, 'buy-click':1, 'bought-return':1, 'pro-unlocked':1, 'pro-gift':1, 'share-copy':1};
+var ALL_EVENTS = ['tool-start','tort-added','weigh-added','temp-added','return-log','weigh-3','flag-amber','flag-red','vet-sheet','logger-import','pro-view','pro-limit','buy-click','bought-return','pro-unlocked','pro-gift','share-copy','pro-notfound','code-miss','backup','restore','example-cleared','unit-f','import-fail','days-3','log-day','inapp','fridge-only','woke','undo'];
 var ONCE = {}, QUEUE = [], SENDING = false, GC_READY = 0, WAITS = 0, HUSH = false;
 var SELFTEST = SRC.indexOf('selftest') === 0;
 try{ if(new URLSearchParams(location.search).has('skipgc') || localStorage.getItem('skipgc')) GC_CODE = ''; }catch(e){}
@@ -505,18 +541,31 @@ function track(name){
 function drain(){
   if(SENDING || !QUEUE.length) return;
   if(!(window.goatcounter && window.goatcounter.count)){ if(++WAITS > 75){ QUEUE.length = 0; return; } SENDING = true; setTimeout(function(){ SENDING = false; drain(); }, 400); return; }
-  if(!GC_READY) GC_READY = Date.now();
+  if(!GC_READY) GC_READY = Date.now();   // normally set when count.js loads (gs.onload below)
   if(Date.now() - GC_READY < 1500){ SENDING = true; setTimeout(function(){ SENDING = false; drain(); }, 1500 - (Date.now() - GC_READY)); return; }
   var n = QUEUE.shift(); SENDING = true;
   try{ window.goatcounter.count({path: n, title: n, event: true}); }catch(e){}
   setTimeout(function(){ SENDING = false; drain(); }, 700);
 }
 function trackOnce(name){ if(ONCE[name]) return; ONCE[name] = 1; track(name); }
+/* once per browser, ever (kept in localStorage outside the log, not in backups): so these count people, not people x days */
+function trackEver(name){ if(ONCE[name]) return; ONCE[name] = 1; var e = lsGet('hls.ever', {}); if(!e || typeof e !== 'object') e = {}; if(e[name] && !SELFTEST) return; e[name] = 1; lsSet('hls.ever', e); track(name); }
+/* send now, ahead of the queue (the Buy button leaves the page): at most 2 at once, inside GoatCounter's ~4/s */
+function trackNow(name){
+  if(!GC_CODE || HUSH) return;
+  var list = SELFTEST ? [name + '.' + SRC] : (SRC && FUNNEL_EV[name] ? [name + '.' + SRC, name] : [name]);
+  if(window.goatcounter && window.goatcounter.count){ list.forEach(function(n){ try{ window.goatcounter.count({path: n, title: n, event: true}); }catch(e){} }); }
+  else QUEUE.unshift.apply(QUEUE, list);
+}
+window.addEventListener('pagehide', function(){ if(!(window.goatcounter && window.goatcounter.count)) return; var n = 0; while(QUEUE.length && n++ < 3){ var x = QUEUE.shift(); try{ window.goatcounter.count({path: x, title: x, event: true}); }catch(e){} } });
 
 /* ---------- small helpers ---------- */
 function pad(n){ return (n < 10 ? '0' : '') + n; }
 function todayISO(){ var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 var TODAY = todayISO();
+/* a tab left open for days: "today" moves on when the page comes back to the front */
+function refreshToday(){ var t = todayISO(); if(t === TODAY) return false; TODAY = t; return true; }
+['visibilitychange', 'focus', 'pageshow'].forEach(function(n){ window.addEventListener(n, function(){ if(document.visibilityState !== 'hidden' && refreshToday() && !typing() && !document.querySelector('dialog[open]')){ HUSH = true; try{ renderAll(); }finally{ HUSH = false; } } }); });
 function dt(s){ return new Date(s + 'T00:00:00Z'); }
 function fmt(s, withYear){ if(!HL.valid(s)) return ''; var o = {month:'short', day:'numeric', timeZone:'UTC'}; if(withYear || s.slice(0, 4) !== TODAY.slice(0, 4)) o.year = 'numeric'; return dt(s).toLocaleDateString('en-US', o); }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -527,7 +576,11 @@ function lsGet(k, d){ try{ var t = localStorage.getItem(k); return t ? JSON.pars
 function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
 var seq = 0; function uid(p){ return p + Date.now().toString(36) + (seq++).toString(36); }
 var toastT = null;
-function say(t){ var el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(function(){ el.style.display = 'none'; }, 3600); }
+function say(t, undo){
+  var el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toastT);
+  if(undo){ var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Undo'; b.onclick = function(){ undo(); el.style.display = 'none'; }; el.appendChild(b); }
+  toastT = setTimeout(function(){ el.style.display = 'none'; }, undo ? 7000 : 3600);
+}
 
 /* temperatures are stored in °C; shown and typed in the chosen unit */
 function tShow(c, p){ if(c === null || c === undefined || !isFinite(c)) return '–'; var v = S.unit === 'F' ? HL.cToF(+c) : +c; return HL.round(v, p == null ? 1 : p).toLocaleString('en-US') + '°' + S.unit; }
@@ -540,18 +593,31 @@ if(PRO && (typeof PRO !== 'object' || (PRO.email && typeof PRO.email !== 'string
 function isPro(){ return !!(PRO && (PRO.email || PRO.gift)); }
 function example(){
   var inD = HL.addDays(TODAY, -36), w0 = 712, ws = [], temps = [];
-  [7, 14, 21, 28, 35].forEach(function(d, i){ ws.push({d: HL.addDays(inD, d), g: [710, 708, 706, 703, 703][i], urine: false, note: i === 3 ? 'Fridge warm on the 24th' : ''}); });
+  [7, 14, 21, 28, 35].forEach(function(d, i){ ws.push({d: HL.addDays(inD, d), g: [711, 709, 708, 706, 705][i], urine: false, note: ''}); });
   for(var i = 0; i <= 36; i++){
     var lo = 4.2 + ((i * 7) % 5) / 10, hi = lo + 0.9 + ((i * 3) % 4) / 10;
     if(i === 24){ hi = 7.8; } if(i === 25){ hi = 6.9; }
     temps.push({d: HL.addDays(inD, i), min: HL.round(lo, 1), max: HL.round(hi, 1)});
   }
-  return {v:1, unit:'C', step:1, example:true, band:{lo:HL.BAND.lo, hi:HL.BAND.hi}, firstLog:null,
+  var us = /^en-US$/i.test(navigator.language || '');
+  return {v:1, unit: us ? 'F' : 'C', step:1, example:true, band:{lo:HL.BAND.lo, hi:HL.BAND.hi}, firstLog:null,
           fridges:[{id:'fx', name:'Garage fridge', ex:true, temps:temps}],
           torts:[{id:'tx', name:'Pebble', species:"Hermann's", ex:true, w0:w0, inDate:inD, planWeeks:10, fridge:'fx', weighs:ws}]};
 }
 S = HL.clean(lsGet(KEY, null)) || example();
-function save(){ var ok = lsSet(KEY, S); if(ok !== SAVE_OK){ SAVE_OK = ok; $('noSave').classList.toggle('hide', ok); } }
+var PERSIST_ASKED = false;
+function save(){
+  var ok = lsSet(KEY, S); if(ok !== SAVE_OK){ SAVE_OK = ok; $('noSave').classList.toggle('hide', ok); }
+  if(ok && !PERSIST_ASKED && !S.example){ PERSIST_ASKED = true; try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){} }
+}
+/* Safari clears a site's storage after 7 days without a visit; a weekly weigh-in sits right on that line */
+var IOS = /iP(hone|ad|od)/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function renderBackup(){
+  var own = mineT().some(function(t){ return t.weighs.length; }) || mineF().some(function(f){ return f.temps.length; });
+  var due = own && (!S.lastBackup || HL.diff(S.lastBackup, TODAY) >= 7);
+  $('bkBar').classList.toggle('hide', !due);
+  if(due) $('bkText').innerHTML = '<b>This log lives only in this browser.</b> ' + (IOS ? 'Safari can clear it after 7 days without a visit. Add the page to your Home Screen, and save' : 'Save') + ' a backup file every week or so' + (S.lastBackup ? ' (last one ' + fmt(S.lastBackup) + ')' : '') + '.';
+}
 function mineT(){ return S.torts.filter(function(t){ return !t.ex; }); }
 function mineF(){ return S.fridges.filter(function(f){ return !f.ex; }); }
 function findT(id){ for(var i = 0; i < S.torts.length; i++) if(S.torts[i].id === id) return S.torts[i]; return null; }
@@ -564,43 +630,68 @@ function clearExample(){
   S.torts.forEach(function(t){ if(!findF(t.fridge)) t.fridge = S.fridges[0].id; });
   save(); return true;
 }
-function started(){ trackOnce('tool-start'); }
-/* return-log: a weigh-in or reading typed on a later calendar day than the first one = the log is in real use */
-function logged(){
-  if(!S.firstLog){ S.firstLog = TODAY; }
-  else if(S.firstLog < TODAY) trackOnce('return-log');
+/* first use = first own action (a tortoise saved, a weigh-in, a reading) in this browser; kept in hls.fl, outside the log and its backups.
+   return-log = this browser comes back on a later calendar day, 12+ hours after its first use, and has its own log open or adds to it. Once per browser. */
+function firstUse(){ var f = lsGet('hls.fl', null); if(!f || !HL.valid(f.d) || !isFinite(f.t)){ lsSet('hls.fl', {d: TODAY, t: Date.now()}); } }
+function checkReturn(){ var f = lsGet('hls.fl', null); if(f && HL.valid(f.d) && f.d < TODAY && Date.now() - f.t > 12 * 3600e3) trackEver('return-log'); }
+function started(){ trackEver('tool-start'); firstUse(); }
+function logged(kind){
+  checkReturn();
+  var dd = lsGet('hls.days', []); if(!Array.isArray(dd)) dd = [];
+  if(dd.indexOf(TODAY) < 0){ dd.push(TODAY); lsSet('hls.days', dd.slice(-60)); if(dd.length === 3) trackEver('days-3'); track('log-day'); }   // log-day: active days (people x days, read as such)
 }
 
 /* ---------- words ---------- */
 function nm(t){ return esc((t.name || '').trim() || 'Your tortoise'); }
+var MED = /hermann|horsfield|russian|spur|greek|graeca|marginat|testudo|kleinmann|egyptian|ibera/i;
 function verdictHTML(t, a){
   var n = nm(t), L = a.last, out = [];
   if(a.state === 'setup') return '<div class="verdict s-none"><p>Add the weight it went into the fridge at, and the date, to start the log.</p></div>';
-  if(!L) return '<div class="verdict s-none"><p>Into the fridge on ' + fmt(t.inDate, true) + ' at ' + g(t.w0) + '. Add the first weigh-in below. Most keepers weigh once a week.</p></div>';
+  if(!L){
+    var m0 = 'Into the fridge on ' + fmt(t.inDate, true) + ' at ' + g(t.w0) + '. Add the first weigh-in below. Most keepers weigh once a week.';
+    if(a.woke) m0 = 'Woke on ' + fmt(a.woke, true) + '. No weigh-ins were logged while it slept.';
+    return '<div class="verdict s-none"><p>' + m0 + '</p>' + extraNotes(t, a) + '</div>';
+  }
   var lost = L.lossG > 0 ? 'lost ' + g(L.lossG) + ' (' + pct(L.lossPct) + ')' : L.lossG < 0 ? 'gained ' + g(-L.lossG) : 'lost nothing';
   var line = 'The 1%-a-month line allows ' + g(L.allowedG) + ' by ' + fmt(L.d) + ' (' + days(L.days) + ' in).';
-  var why = a.why, cls = 's-' + a.state;
-  if(why === 'urine'){ var rd = a.redAt || L.d; out.push('<b>Passed urine on ' + fmt(rd) + '.</b> BVNA guidance: a tortoise that urinates in hibernation should be woken. Ring your vet.'); }
-  else if(why === 'total10') out.push('<b>' + n + ' has lost ' + pct(L.lossPct) + ', past the 10% limit.</b> BVNA guidance: no tortoise should lose more than 8–10% in hibernation. Wake it and ring your vet.');
+  var why = a.why, cls = 's-' + a.state, RR = a.redRow || L;
+  var typo = RR !== L ? ' The latest weigh-in, ' + g(L.g) + ' on ' + fmt(L.d) + ', is back to ' + pct(Math.max(0, L.lossPct)) + ' lost. If ' + g(RR.g) + ' was a typo, delete that row. If not, ' : ' ';
+  if(why === 'urine') out.push('<b>Passed urine on ' + fmt(a.redAt || L.d) + '.</b> BVNA guidance: a tortoise that urinates in hibernation should be woken. Ring your vet.');
+  else if(why === 'total10') out.push('<b>' + fmt(RR.d) + ': ' + g(RR.g) + ', ' + pct(RR.lossPct) + ' lost, past the 10% limit.</b>' + (RR !== L ? typo + 'wake it and ring your vet.' : ' BVNA guidance: no tortoise should lose more than 8–10% in hibernation. Wake it and ring your vet.'));
   else if(why === 'total8') out.push('<b>' + n + ' has lost ' + pct(L.lossPct) + ' in total.</b> BVNA: no more than 8–10% over the whole hibernation. Time to talk to your vet about waking it.');
   else if(why === 'gain') out.push('<b>Heavier than when it went in (+' + g(-L.lossG) + ').</b> A sleeping tortoise shouldn\'t gain weight. Check the scale reads zero empty, then weigh again.');
-  else if(why === 'pace') out.push('<b>Faster than 1% a month.</b> ' + n + ' has ' + lost + '. ' + line + ' That is ' + g(L.over) + ' over, more than your scale\'s ±' + g(a.tol / 2) + ' can explain. Check the fridge readings, and ring your vet if the next weigh-in is still over.');
+  else if(why === 'pace') out.push('<b>Faster than 1% a month.</b> ' + n + ' has ' + lost + '. ' + line + ' That is ' + g(L.over) + ' over, more than your scale\'s ±' + g(a.tol / 2) + ' can explain. Check the fridge readings, and ring your vet if the next weigh-in is still losing this fast.');
+  else if(why === 'paceearly') out.push('<b>Lost more early on, on pace since.</b> ' + n + ' has ' + lost + ', ' + g(L.over) + ' more than the line allows by ' + fmt(L.d) + '. Since ' + (L.prevD ? fmt(HL.addDays(t.inDate, L.prevD)) : 'the start') + ' it has lost ' + g(Math.max(0, L.stepLoss)) + ' in ' + days(L.stepDays) + ', which is inside the line. Keep weighing; the total is what to watch.');
   else if(why === 'scale') out.push('<b>On the line.</b> ' + n + ' has ' + lost + '. ' + line + ' It is ' + g(L.over) + ' over, inside what your scale can tell apart (±' + g(a.tol / 2) + '). Weigh again next week.');
   else out.push('<b>On track.</b> ' + n + ' has ' + lost + '. ' + line);
-  if(a.projWarn && a.state !== 'red'){
-    var lim = a.projWarn === 'ten' ? '10%' : '8%', when = a.projWarn === 'ten' ? a.proj10 : a.proj8;
-    out.push('At this pace (' + pct(a.pace) + ' a month) it would reach ' + lim + ' around <b>' + fmt(when) + '</b>, before the planned wake date of ' + fmt(a.wake) + '.');
+  if(a.projWarn && a.state !== 'red' && !a.woke){
+    if(a.projWarn === 'pace') out.push('At this pace (' + pct(a.pace) + ' a month) it would reach 8% around <b>' + fmt(a.proj8) + '</b> and 10% around <b>' + fmt(a.proj10) + '</b>. Set a planned wake date in Edit to compare.');
+    else { var lim = a.projWarn === 'ten' ? '10%' : '8%', when = a.projWarn === 'ten' ? a.proj10 : a.proj8;
+      out.push('At this pace (' + pct(a.pace) + ' a month) it would reach ' + lim + ' around <b>' + fmt(when) + '</b>, before the planned wake date of ' + fmt(a.wake) + '.'); }
     if(cls === 's-ok') cls = 's-amber';
   }
-  return '<div class="verdict ' + cls + '">' + out.map(function(x){ return '<p>' + x + '</p>'; }).join('') + '</div>';
+  if(a.woke) out.unshift('<b>Woke on ' + fmt(a.woke, true) + '</b> after ' + days(HL.diff(t.inDate, a.woke)) + '. Last weigh-in ' + g(L.g) + ', ' + lost + ' in all.');
+  return '<div class="verdict ' + cls + '">' + out.map(function(x){ return '<p>' + x + '</p>'; }).join('') + extraNotes(t, a) + '</div>';
+}
+function extraNotes(t, a){
+  var x = '';
+  if(a.coarse) x += '<p>Your scale reads to ' + g(S.step) + ', which is more than a month\'s allowed loss for a ' + g(t.w0) + ' tortoise (' + g(t.w0 / 100) + '). It can\'t see a 1%-a-month change; a scale that reads to 0.1 g can.</p>';
+  if(t.species && !MED.test(t.species)) x += '<p>These guidelines are written for Mediterranean tortoises (Hermann\'s, Horsfield, spur-thighed, marginated). Ask your vet what applies to ' + esc(t.species) + '.</p>';
+  return x;
 }
 var CHIP = {ok:'On track', amber:'Watch', check:'Check scale', red:'Wake / call vet', none:'No weigh-ins yet', setup:'Needs start weight'};
-function chipFor(a){ var s = a.state; if(s === 'ok' && a.projWarn) s = 'amber'; return '<span class="chip s-' + s + '">' + (s === 'amber' && a.state === 'ok' ? 'Pace too fast' : CHIP[s]) + '</span>'; }
+function chipFor(a){
+  if(a.woke) return '<span class="chip s-none">Awake</span>';
+  var s = a.state; if(s === 'ok' && a.projWarn) s = 'amber';
+  var label = s === 'amber' && a.state === 'ok' ? 'Pace too fast' : a.why === 'scale' ? 'On the line' : CHIP[s];
+  return '<span class="chip s-' + s + '">' + label + '</span>';
+}
 
 /* ---------- chart: weight against the 1%-a-month line, the 8% and 10% floors and the wake date ---------- */
+var SHEET_W = false;
 function chartSVG(t, a){
   if(a.state === 'setup') return '';
-  var narrow = (window.innerWidth || 800) < 600, W = narrow ? 360 : 640, H = narrow ? 230 : 240, L = narrow ? 36 : 52, R = 8, T = 14, B = 30, w0 = t.w0, tol = a.tol;
+  var narrow = (window.innerWidth || 800) < 600 && !SHEET_W, W = narrow ? 360 : 640, H = narrow ? 230 : 240, L = narrow ? 36 : 52, R = 8, T = 14, B = 30, w0 = t.w0, tol = a.tol;
   var endD = Math.max(a.wake ? HL.diff(t.inDate, a.wake) : 0, a.span || 0, 28) + 3;
   var lowG = Math.min(w0 * 0.88, a.rows.reduce(function(m, r){ return Math.min(m, r.g); }, w0) - tol), hiG = Math.max(w0 + Math.max(tol, w0 * 0.01), a.rows.reduce(function(m, r){ return Math.max(m, r.g); }, 0) + tol);
   function X(d){ return L + (W - L - R) * d / endD; }
@@ -627,10 +718,11 @@ function chartSVG(t, a){
 }
 
 /* ---------- fridge strip: each day a bar from its low to its high, on the band ---------- */
-function stripSVG(f){
-  var rows = f.temps.slice().sort(function(a, b){ return a.d < b.d ? -1 : 1; }).slice(-21);
+function stripSVG(f, from, to){
+  var rows = f.temps.slice().sort(function(a, b){ return a.d < b.d ? -1 : 1; });
+  rows = from ? rows.filter(function(r){ return r.d >= from && (!to || r.d <= to); }) : rows.slice(-21);
   if(!rows.length) return '';
-  var W = 310, H = 150, L = 34, R = 6, T = 8, B = 22, lo = -2, hi = 13;
+  var W = from ? 640 : 310, H = 150, L = 34, R = 6, T = 8, B = 22, lo = -2, hi = 13;
   function Y(c){ c = Math.max(lo, Math.min(hi, c)); return T + (H - T - B) * (hi - c) / (hi - lo); }
   var bw = (W - L - R) / Math.max(rows.length, 7);
   var s = '<svg class="strip" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Fridge lows and highs, last ' + rows.length + ' days">';
@@ -647,9 +739,9 @@ function stripSVG(f){
   s += '<text x="' + L + '" y="' + (H - 6) + '">' + fmt(rows[0].d) + '</text><text x="' + (W - R) + '" y="' + (H - 6) + '" text-anchor="end">' + fmt(rows[rows.length - 1].d) + '</text>';
   return s + '</svg>';
 }
-var TWHY = {freeze:'Near freezing. Below 0°C can blind a tortoise (BVNA). Move the fridge somewhere warmer or turn the dial up today.',
-            hot:'Over 10°C. A warm tortoise burns weight and builds toxins (BVNA). Turn the dial down and check again tonight.',
-            cold:'A little colder than the band. Nudge the dial and check tomorrow.', warm:'A little warmer than the band. Nudge the dial and check tomorrow.', band:'Inside the band.'};
+var TWHY = {freeze:'Near freezing. Below 0°C can blind a tortoise (BVNA). Set the fridge warmer today (on most fridges that is a lower number). A fridge in a garage colder than about 5°C can\'t hold its temperature: move it indoors.',
+            hot:'Over 10°C. A warm tortoise burns weight and builds toxins (BVNA). Set the fridge colder (on most fridges a higher number) and check again tonight.',
+            cold:'A little colder than the band. Set it a touch warmer and check tomorrow.', warm:'A little warmer than the band. Set it a touch colder and check tomorrow.', band:'Inside the band.'};
 
 /* ---------- render ---------- */
 function tortHTML(t){
@@ -661,13 +753,13 @@ function tortHTML(t){
     var L = a.last;
     h += '<div class="nums">';
     h += '<div><b>' + (L ? pct(Math.max(0, L.lossPct)) : '0%') + '</b><span>lost since ' + fmt(t.inDate) + (L ? ' (' + g(Math.max(0, L.lossG)) + ')' : '') + '</span></div>';
-    h += '<div><b>' + (a.pace !== null ? pct(a.pace) : '–') + '</b><span>' + (a.pace !== null ? 'a month, from all weigh-ins' : 'monthly pace shows after 2 weigh-ins, 14+ days') + '</span></div>';
-    h += '<div><b>' + (a.week ? 'Wk ' + a.week : '–') + (a.weeks ? ' / ' + a.weeks : '') + '</b><span>' + (a.wake ? 'wake ' + fmt(a.wake) : 'set planned weeks in Edit') + '</span></div>';
+    h += '<div><b>' + (a.pace !== null ? pct(a.pace) : '–') + '</b><span>' + (a.pace !== null ? (a.pace > 1 && (a.why === 'scale' || a.why === 'within') ? 'a month, inside scale error' : 'a month, from all weigh-ins') : 'monthly pace shows after 2 weigh-ins, 14+ days') + '</span></div>';
+    h += '<div><b>' + (a.week ? 'Wk ' + a.week : '–') + (a.weeks ? ' / ' + a.weeks : '') + '</b><span>' + (a.woke ? 'woke ' + fmt(a.woke) : a.wake ? 'wake ' + fmt(a.wake) : 'set planned weeks in Edit') + '</span></div>';
     h += '</div>';
   }
   h += verdictHTML(t, a);
   h += chartSVG(t, a);
-  if(a.state !== 'setup'){
+  if(a.state !== 'setup' && !a.woke){
     h += '<form class="addw" data-weigh="' + esc(t.id) + '">';
     h += '<div><label class="f" for="wd-' + esc(t.id) + '">Weighed on</label><input type="date" id="wd-' + esc(t.id) + '" name="d" value="' + TODAY + '" max="' + TODAY + '"></div>';
     h += '<div><label class="f" for="wg-' + esc(t.id) + '">Grams</label><input type="number" id="wg-' + esc(t.id) + '" name="g" min="1" step="0.1" inputmode="decimal" placeholder="' + (L ? HL.round(L.g, 0) : HL.round(t.w0, 0)) + '"></div>';
@@ -675,7 +767,7 @@ function tortHTML(t){
     h += '<button class="btn" type="submit">Add weigh-in</button></form>';
   }
   if(a.rows.length){
-    h += '<details' + (a.rows.length <= 6 ? ' open' : '') + '><summary>' + a.rows.length + ' weigh-in' + (a.rows.length === 1 ? '' : 's') + '</summary><div class="tw"><table><thead><tr><th>Date</th><th class="n">Grams</th><th class="n">Lost</th><th class="n">1% line</th><th></th><th></th></tr></thead><tbody>';
+    h += '<details' + (a.rows.length <= 6 ? ' open' : '') + '><summary>' + a.rows.length + ' weigh-in' + (a.rows.length === 1 ? '' : 's') + '</summary><div class="tw"><table><thead><tr><th>Date</th><th class="n">Grams</th><th class="n">Lost</th><th class="n">Allowed loss</th><th></th><th></th></tr></thead><tbody>';
     h += '<tr><td>' + fmt(t.inDate) + ' (in)</td><td class="n">' + g(t.w0) + '</td><td class="n">–</td><td class="n">–</td><td></td><td></td></tr>';
     a.rows.forEach(function(r){
       var tag = r.urine ? 'urine' : r.state === 'ok' ? '' : r.why === 'pace' ? 'fast' : r.why === 'gain' ? 'gain?' : r.why === 'total8' ? '≥8%' : r.why === 'total10' ? '≥10%' : '';
@@ -692,7 +784,7 @@ function fridgeHTML(f){
   var wk = HL.tempSummary(f.temps, S.band, HL.addDays(TODAY, -6), TODAY);
   var h = '<div class="card' + (f.ex ? ' ex' : '') + '"><div class="thead"><h3>' + esc(f.name || 'Fridge') + '</h3>' + (S.fridges.length > 1 || isPro() ? '<button class="btn small ghost" data-fren="' + esc(f.id) + '">Rename</button>' : '') + '</div>';
   if(last){
-    h += '<div class="verdict s-' + st.state + '"><p><b>' + fmt(last.d) + ': ' + tShow(st.lo) + (st.hi !== st.lo ? ' to ' + tShow(st.hi) : '') + '.</b> ' + TWHY[st.why] + '</p>' + (wk.days ? '<p>Last 7 days: ' + wk.ok + ' of ' + wk.days + ' logged days inside ' + tShow(S.band.lo, 0) + '–' + tShow(S.band.hi, 0) + '.</p>' : '') + '</div>';
+    h += '<div class="verdict s-' + st.state + '"><p><b>' + fmt(last.d) + ': ' + tShow(st.lo) + (st.hi !== st.lo ? ' to ' + tShow(st.hi) : '') + '.</b> ' + TWHY[st.why] + '</p>' + (wk.days ? '<p>Last 7 days: ' + wk.ok + ' of ' + wk.days + ' logged days inside ' + tShow(S.band.lo) + '–' + tShow(S.band.hi) + '.</p>' : '') + '</div>';
     h += stripSVG(f);
   } else h += '<p style="margin:8px 0">Log the fridge once a day: the lowest and highest your thermometer saw (a min/max thermometer, or one reading if that\'s what you have).</p>';
   h += '<form class="addt" data-temp="' + esc(f.id) + '"><div><label class="f" for="td-' + esc(f.id) + '">Day</label><input type="date" id="td-' + esc(f.id) + '" name="d" value="' + TODAY + '" max="' + TODAY + '"></div>';
@@ -709,6 +801,7 @@ function fridgeHTML(f){
 }
 function renderAll(){
   $('exBar').classList.toggle('hide', !S.example);
+  renderBackup();
   $('torts').innerHTML = S.torts.length ? S.torts.map(tortHTML).join('') : '<div class="card"><h2>No tortoise yet</h2><p>Add the tortoise you are hibernating: its weight going into the fridge and the date.</p><button class="btn" data-addt="1">Add my tortoise</button></div>';
   $('fridges').innerHTML = S.fridges.map(fridgeHTML).join('');
   $('uC').setAttribute('aria-pressed', S.unit === 'C'); $('uF').setAttribute('aria-pressed', S.unit === 'F');
@@ -726,18 +819,20 @@ function renderPro(){
   if(isPro()) $('proState').innerHTML = '<p class="ok">Pro is on in this browser' + (PRO.email ? ' (' + esc(PRO.email) + ')' : '') + '. Add as many tortoises and fridges as you need.</p>';
   else $('proState').innerHTML = /[?&]bought=1/.test(location.search) ? '<p class="ok">Thanks for buying! Enter the email you paid with to unlock.</p>' : '';
 }
-function proGate(why){ track('pro-limit'); say(why + ' is part of Pro (' + PRICE + ' once).'); $('proSec').scrollIntoView({behavior:'smooth'}); }
+function proGate(why){ track('pro-limit'); say(why + ' is part of Pro (' + PRICE + ' once).'); AUTO_SCROLL = Date.now(); $('proSec').scrollIntoView({behavior:'smooth'}); }
 
 /* ---------- tortoise dialog ---------- */
 var editing = null;
 function openEd(id){
   var t = id ? findT(id) : null;
+  if(t && t.ex){ t = null; id = null; }   // Edit on the example starts a fresh tortoise of your own (r1 #23)
   if(!t && !isPro() && mineT().length >= FREE_TORTS){ proGate('A second tortoise'); return; }
   editing = id || null;
   $('edTitle').textContent = t ? 'Edit ' + ((t.name || '').trim() || 'tortoise') : 'Your tortoise';
   $('fName').value = t ? t.name : ''; $('fSpecies').value = t ? t.species : '';
   $('fW0').value = t && t.w0 ? t.w0 : ''; $('fIn').value = t && t.inDate ? t.inDate : TODAY; $('fIn').max = TODAY;
   $('fWeeks').value = t && t.planWeeks ? t.planWeeks : '';
+  $('fOut').value = t && t.out ? t.out : ''; $('fOut').max = TODAY; $('fOut').parentNode.classList.toggle('hide', !t);
   var fs = S.example ? S.fridges : mineF().length ? mineF() : S.fridges;
   $('fFridge').innerHTML = fs.map(function(f){ return '<option value="' + esc(f.id) + '">' + esc(f.name || 'Fridge') + '</option>'; }).join('') + (isPro() ? '<option value="+new">+ another fridge</option>' : '');
   $('fFridge').value = t && findF(t.fridge) ? t.fridge : fs[0].id;
@@ -747,21 +842,31 @@ function openEd(id){
 }
 function closeEd(){ var dlg = $('ed'); if(dlg.close) try{ dlg.close(); }catch(e){} dlg.removeAttribute('open'); editing = null; }
 function saveEd(e){
-  e.preventDefault();
-  var name = $('fName').value.trim(), w0 = +$('fW0').value, inD = $('fIn').value, wk = $('fWeeks').value === '' ? null : Math.round(+$('fWeeks').value);
+  e.preventDefault(); refreshToday();
+  var name = $('fName').value.trim(), w0 = +$('fW0').value, inD = $('fIn').value, wk = $('fWeeks').value === '' ? null : Math.round(+$('fWeeks').value), outD = $('fOut').value;
   if(!name){ $('edMsg').textContent = 'Give it a name.'; return; }
   if(!(w0 > 0 && w0 < 100000)){ $('edMsg').textContent = 'Type the weight in grams, e.g. 712.'; return; }
   if(!HL.valid(inD)){ $('edMsg').textContent = 'Pick the date it went into the fridge.'; return; }
   if(inD > TODAY){ $('edMsg').textContent = 'That date is in the future.'; return; }
   if(wk !== null && !(wk >= 1 && wk <= 30)){ $('edMsg').textContent = 'Planned weeks: a number from 1 to 30, or leave it empty.'; return; }
+  if(outD && (!HL.valid(outD) || outD < inD || outD > TODAY)){ $('edMsg').textContent = 'The wake-up date has to be between the fridge date and today.'; return; }
   var t = editing ? findT(editing) : null, wasEx = S.example;
+  if(!t && !isPro() && mineT().length >= FREE_TORTS && !wasEx){ closeEd(); proGate('A second tortoise'); return; }   // another tab may have added one meanwhile
+  if(t){   // weigh-ins the new dates would hide: ask, never keep rows nobody can see (r1 #3)
+    var hid = t.weighs.filter(function(w){ return w.d < inD || (outD && w.d > outD); });
+    if(hid.length){
+      var ds = hid.map(function(w){ return fmt(w.d); });
+      if(!confirm(hid.length + ' weigh-in' + (hid.length === 1 ? ' falls' : 's fall') + ' outside these dates (' + ds.join(', ') + ')' + (hid.some(function(w){ return w.urine; }) ? ', including one marked "passed urine"' : '') + '. Delete ' + (hid.length === 1 ? 'it' : 'them') + ' and save?')) return;
+      t.weighs = t.weighs.filter(function(w){ return hid.indexOf(w) < 0; });
+    }
+  }
   if(!t && wasEx){ clearExample(); track('example-cleared'); }
   var fr = $('fFridge').value;
   if(fr === '+new'){ var nf = {id: uid('f'), name: 'Fridge ' + (S.fridges.length + 1), ex: false, temps: []}; S.fridges.push(nf); fr = nf.id; }
   if(!findF(fr)) fr = S.fridges[0].id;
-  if(t && t.ex){ clearExample(); t = null; }   // editing the example makes it the visitor's own tortoise, without the example's weigh-ins
   if(!t){ t = {id: uid('t'), ex: false, weighs: []}; S.torts.push(t); track('tort-added'); }
-  t.name = name.slice(0, 60); t.species = $('fSpecies').value.trim().slice(0, 60); t.w0 = w0; t.inDate = inD; t.planWeeks = wk; t.fridge = fr;
+  if(outD && !t.out) track('woke');
+  t.name = name.slice(0, 60); t.species = $('fSpecies').value.trim().slice(0, 60); t.w0 = w0; t.inDate = inD; t.planWeeks = wk; t.fridge = fr; t.out = outD || null;
   started(); save(); closeEd(); renderAll();
   var el = $('t-' + t.id); if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
 }
@@ -772,53 +877,65 @@ function delEd(){
 }
 
 /* ---------- logging ---------- */
+/* the date box still shows the day the page was opened: if it was left as it was and the day has moved on, use today (r1 #1) */
+function formDay(input){ var old = TODAY; refreshToday(); return input.value === input.defaultValue && input.value === old && old !== TODAY ? TODAY : input.value; }
 function addWeigh(form){
   var t = findT(form.getAttribute('data-weigh')); if(!t) return;
-  var d = form.d.value, gg = +form.g.value, ur = form.urine.checked;
+  if(t.ex){ say('This is the example tortoise. Press "Start with my tortoise" to log your own.'); return; }
+  var d = formDay(form.d), gg = +form.g.value, ur = form.urine.checked;
   if(!HL.valid(d)){ say('Pick the date you weighed.'); return; }
   if(d > TODAY){ say('That date is in the future.'); return; }
   if(d < t.inDate){ say('That is before it went into the fridge (' + fmt(t.inDate) + '). Change the start date in Edit if that was wrong.'); return; }
   if(!(gg > 0 && gg < 100000)){ say('Type the weight in grams.'); form.g.focus(); return; }
+  if(d === t.inDate && gg !== t.w0){   // a weigh-in on the fridge day is the start weight (r1 #7)
+    if(confirm('That is the day it went in. Use ' + g(gg) + ' as its starting weight instead of ' + g(t.w0) + '?')){ t.w0 = gg; started(); save(); renderAll(); say('Starting weight is now ' + g(gg) + '.'); }
+    return;
+  }
   if(t.w0 && Math.abs(gg - t.w0) / t.w0 > 0.3 && !confirm(g(gg) + ' is far from the ' + g(t.w0) + ' it went in at. Keep it?')) return;
-  if(t.ex){ say('This is the example tortoise. Press "Start with my tortoise" to log your own.'); return; }
+  var old = t.weighs.filter(function(w){ return w.d === d; })[0];
   t.weighs = t.weighs.filter(function(w){ return w.d !== d; }); t.weighs.push({d: d, g: gg, urine: ur, note: ''});
   started(); logged(); save();
   track('weigh-added');
   var a = HL.analyze(t, {step: S.step, today: TODAY});
-  if(a.rows.length >= 3) trackOnce('weigh-3');
-  if(a.state === 'red') trackOnce('flag-red'); else if(a.state === 'amber' || a.projWarn) trackOnce('flag-amber');
+  if(a.rows.length >= 3) trackEver('weigh-3');
+  if(a.state === 'red') trackEver('flag-red'); else if(a.state === 'amber' || a.projWarn) trackEver('flag-amber');
   renderAll();
+  if(old) say('Replaced the ' + fmt(d) + ' weigh-in (' + g(old.g) + ' → ' + g(gg) + ').');
   var el = $('t-' + t.id); if(el){ var v = el.querySelector('.verdict'); if(v) v.scrollIntoView({behavior:'smooth', block:'center'}); }
 }
 function addTemp(form){
   var f = findF(form.getAttribute('data-temp')); if(!f) return;
-  var d = form.d.value, lo = form.min.value === '' ? null : tIn(+form.min.value), hi = form.max.value === '' ? null : tIn(+form.max.value);
+  if(f.ex){ say('This is the example fridge. Press "Just the fridge for now" or "Start with my tortoise" to log your own.'); return; }
+  var d = formDay(form.d), lo = form.min.value === '' ? null : tIn(+form.min.value), hi = form.max.value === '' ? null : tIn(+form.max.value);
   if(!HL.valid(d) || d > TODAY){ say('Pick the day of the reading.'); return; }
   if(lo === null && hi === null){ say('Type the low, the high, or one reading.'); form.min.focus(); return; }
   if((lo !== null && (lo < -30 || lo > 40)) || (hi !== null && (hi < -30 || hi > 40))){ say('That temperature looks wrong for a fridge. Check °C / °F in Settings.'); return; }
-  if(f.ex){ say('This is the example fridge. Press "Start with my tortoise" to log your own.'); return; }
+  if(S.unit === 'C' && [lo, hi].some(function(v){ return v !== null && v >= 32 && v <= 46; }) && !confirm('Is that °C? A fridge at ' + (hi !== null ? hi : lo) + '°C would be very warm. If you meant °F, press Cancel and switch to °F in Settings.')) return;
   if(lo !== null && hi !== null && lo > hi){ var x = lo; lo = hi; hi = x; }
+  var old = f.temps.filter(function(r){ return r.d === d; })[0];
   f.temps = f.temps.filter(function(r){ return r.d !== d; }); f.temps.push({d: d, min: lo, max: hi});
   started(); logged(); save(); track('temp-added'); renderAll();
+  if(old) say('Replaced the ' + fmt(d) + ' reading.');
 }
 
 /* ---------- vet sheet (Pro) ---------- */
+window.addEventListener('afterprint', function(){ document.body.classList.remove('sheeting'); $('sheet').innerHTML = ''; });
 function sheet(id){
   var t = findT(id); if(!t) return;
   if(!isPro() && !t.ex) return proGate('The vet sheet');
-  var a = HL.analyze(t, {step: S.step, today: TODAY}), f = fridgeOf(t), end = a.last ? a.last.d : TODAY, ts = HL.tempSummary(f.temps, S.band, t.inDate, TODAY);
+  var a = HL.analyze(t, {step: S.step, today: TODAY}), f = fridgeOf(t), ts = HL.tempSummary(f.temps, S.band, t.inDate, null);
   var h = '<h1>' + nm(t) + (t.species ? ' · ' + esc(t.species) : '') + ': hibernation record</h1>';
-  h += '<p>Into the fridge ' + fmt(t.inDate, true) + ' at <b>' + g(t.w0) + '</b>' + (a.wake ? '; planned wake ' + fmt(a.wake, true) + ' (' + a.weeks + ' weeks)' : '') + '. Printed ' + fmt(TODAY, true) + '. Scale reads to ' + g(S.step) + '.</p>';
+  h += '<p>Into the fridge ' + fmt(t.inDate, true) + ' at <b>' + g(t.w0) + '</b>' + (a.wake ? '; planned wake ' + fmt(a.wake, true) + ' (' + a.weeks + ' weeks)' : '') + (a.woke ? '; <b>woke ' + fmt(a.woke, true) + '</b>' : '') + '. Printed ' + fmt(TODAY, true) + '. Scale reads to ' + g(S.step) + '.</p>';
   if(a.last) h += '<p>Latest weigh-in ' + fmt(a.last.d, true) + ': <b>' + g(a.last.g) + '</b>, ' + (a.last.lossG >= 0 ? 'lost ' + g(a.last.lossG) + ' (' + pct(a.last.lossPct, 2) + ')' : 'gained ' + g(-a.last.lossG)) + ' in ' + days(a.last.days) + (a.pace !== null ? '; fitted pace ' + pct(a.pace, 2) + ' of start weight a month' : '') + '.</p>';
   h += verdictHTML(t, a).replace(/<div class="verdict[^"]*">/, '<div style="border:1px solid #000;padding:6px">');
-  h += chartSVG(t, a);
+  SHEET_W = true; h += chartSVG(t, a); SHEET_W = false;
   h += '<table><thead><tr><th>Date</th><th>Days in</th><th>Grams</th><th>Lost</th><th>Lost %</th><th>1%/month allows</th><th>Urine</th></tr></thead><tbody><tr><td>' + fmt(t.inDate, true) + '</td><td>0</td><td>' + g(t.w0) + '</td><td></td><td></td><td></td><td></td></tr>';
   a.rows.forEach(function(r){ h += '<tr><td>' + fmt(r.d, true) + '</td><td>' + r.days + '</td><td>' + g(r.g) + '</td><td>' + g(r.lossG) + '</td><td>' + pct(r.lossPct, 2) + '</td><td>' + g(r.allowedG) + '</td><td>' + (r.urine ? 'yes' : '') + '</td></tr>'; });
   h += '</tbody></table>';
-  h += '<h2 style="font-size:15px;margin-top:12px">' + esc(f.name || 'Fridge') + ', ' + fmt(t.inDate) + ' to ' + fmt(TODAY) + '</h2>';
-  h += ts.days ? '<p>' + ts.days + ' days logged: ' + ts.ok + ' inside ' + tShow(S.band.lo) + '–' + tShow(S.band.hi) + ', ' + ts.amber + ' just outside, ' + ts.red + ' at or below ' + tShow(HL.COLD_RED) + ' or above ' + tShow(HL.HOT_RED) + '. Lowest ' + tShow(ts.lo) + ' (' + fmt(ts.loD) + '), highest ' + tShow(ts.hi) + ' (' + fmt(ts.hiD) + ').</p>' + stripSVG(f) : '<p>No fridge readings logged.</p>';
+  h += '<h2 style="font-size:15px;margin-top:12px">' + esc(f.name || 'Fridge') + ', ' + fmt(t.inDate) + ' to ' + fmt(a.woke || TODAY) + '</h2>';
+  h += ts.days ? '<p>' + ts.days + ' days logged: ' + ts.ok + ' inside ' + tShow(S.band.lo) + '–' + tShow(S.band.hi) + ', ' + ts.amber + ' just outside, ' + ts.red + ' at or below ' + tShow(HL.COLD_RED) + ' or above ' + tShow(HL.HOT_RED) + '. Lowest ' + tShow(ts.lo) + ' (' + fmt(ts.loD) + '), highest ' + tShow(ts.hi) + ' (' + fmt(ts.hiD) + ').</p>' + stripSVG(f, t.inDate, a.woke || TODAY) : '<p>No fridge readings logged.</p>';
   h += '<p style="margin-top:12px">Guidelines used: weight loss no more than 1% of body weight a month and 8–10% in total, wake if urine is passed (BVNA); fridge 5°C ± 2 (Tortoise Trust). Made with Hibernation Log, samsbench.com/hibernation-log. Not veterinary advice.</p>';
-  $('sheet').innerHTML = h;
+  $('sheet').innerHTML = h; document.body.classList.add('sheeting');
   if(!t.ex) track('vet-sheet');
   setTimeout(function(){ window.print(); }, 50);
 }
@@ -888,6 +1005,7 @@ function copyText(text, okMsg){
 /* ---------- wiring ---------- */
 $('btnStart').addEventListener('click', function(){ openEd(null); });
 $('btnAddT').addEventListener('click', function(){ openEd(null); });
+$('btnFridgeOnly').addEventListener('click', function(){ clearExample(); track('example-cleared'); track('fridge-only'); started(); save(); renderAll(); say('Your fridge is ready. Add a tortoise whenever it goes in.'); var c = document.querySelector('#fridges .card'); if(c) c.scrollIntoView({behavior:'smooth', block:'start'}); });
 $('edForm').addEventListener('submit', saveEd);
 $('btnCancel').addEventListener('click', closeEd);
 $('btnDel').addEventListener('click', delEd);
@@ -904,8 +1022,8 @@ document.addEventListener('click', function(e){
   else if(b.hasAttribute('data-sheet')) sheet(b.getAttribute('data-sheet'));
   else if(b.hasAttribute('data-import')) openImp(b.getAttribute('data-import'));
   else if(b.hasAttribute('data-fren')){ var fr = findF(b.getAttribute('data-fren')); if(!fr || fr.ex) return; var nn = prompt('Name for this fridge', fr.name || 'Fridge'); if(nn !== null && nn.trim()){ fr.name = nn.trim().slice(0, 60); save(); renderAll(); } }
-  else if(b.hasAttribute('data-delw')){ var p = b.getAttribute('data-delw').split('|'), t = findT(p[0]); if(!t || t.ex) return; t.weighs = t.weighs.filter(function(w){ return !(w.d === p[1] && String(w.g) === p[2]); }); save(); renderAll(); }
-  else if(b.hasAttribute('data-delt')){ var q = b.getAttribute('data-delt').split('|'), f = findF(q[0]); if(!f || f.ex) return; f.temps = f.temps.filter(function(r){ return r.d !== q[1]; }); save(); renderAll(); }
+  else if(b.hasAttribute('data-delw')){ var p = b.getAttribute('data-delw').split('|'), t = findT(p[0]); if(!t || t.ex) return; var wk = t.weighs.slice(); t.weighs = t.weighs.filter(function(w){ return !(w.d === p[1] && String(w.g) === p[2]); }); save(); renderAll(); say('Deleted the ' + fmt(p[1]) + ' weigh-in.', function(){ var tt = findT(p[0]); if(tt){ tt.weighs = wk; save(); renderAll(); track('undo'); } }); }
+  else if(b.hasAttribute('data-delt')){ var q = b.getAttribute('data-delt').split('|'), f = findF(q[0]); if(!f || f.ex) return; var tk = f.temps.slice(); f.temps = f.temps.filter(function(r){ return r.d !== q[1]; }); save(); renderAll(); say('Deleted the ' + fmt(q[1]) + ' reading.', function(){ var ff = findF(q[0]); if(ff){ ff.temps = tk; save(); renderAll(); track('undo'); } }); }
 });
 $('uC').addEventListener('click', function(){ S.unit = 'C'; save(); renderAll(); });
 $('uF').addEventListener('click', function(){ if(S.unit !== 'F') trackOnce('unit-f'); S.unit = 'F'; save(); renderAll(); });
@@ -923,7 +1041,9 @@ $('impFile').addEventListener('change', function(){
 [].forEach.call(document.querySelectorAll('[data-order]'), function(b){ b.addEventListener('click', function(){ if(impText) runImp(b.getAttribute('data-order')); }); });
 $('impClose').addEventListener('click', function(){ var d = $('imp'); if(d.close) try{ d.close(); }catch(e){} d.removeAttribute('open'); });
 $('btnShare').addEventListener('click', function(){ copyText(shareLink(), 'Link copied. Paste it into a message or email.'); track('share-copy'); });
-$('btnBackup').addEventListener('click', function(){ track('backup'); download('hibernation-log-backup-' + TODAY + '.json', JSON.stringify(S, null, 1), 'application/json'); });
+function backup(){ refreshToday(); track('backup'); if(!S.example){ S.lastBackup = TODAY; save(); } download('hibernation-log-backup-' + TODAY + '.json', JSON.stringify(S, null, 1), 'application/json'); renderBackup(); }
+$('btnBackup').addEventListener('click', backup);
+$('btnBackup2').addEventListener('click', backup);
 $('fileIn').addEventListener('change', function(){
   var f = this.files && this.files[0]; if(!f) return;
   var rd = new FileReader();
@@ -932,12 +1052,13 @@ $('fileIn').addEventListener('change', function(){
     if(!st){ say('That file isn\'t a Hibernation Log backup.'); return; }
     st.torts.forEach(function(t){ t.ex = false; }); st.fridges.forEach(function(x){ x.ex = false; }); st.example = false;
     if(!isPro() && (st.torts.length > FREE_TORTS || st.fridges.length > FREE_FRIDGES)){ proGate('A backup with more than one tortoise or fridge'); return; }
-    if(mineT().length && !confirm('Replace the ' + mineT().length + ' tortoise(s) here with the ' + st.torts.length + ' in the backup?')) return;
+    var hasT = mineF().some(function(x){ return x.temps.length; });
+    if((mineT().length || hasT) && !confirm('Replace what is logged here (' + mineT().length + ' tortoise(s)' + (hasT ? ' and the fridge readings' : '') + ') with the backup (' + st.torts.length + ' tortoise(s))?')) return;
     S = st; save(); track('restore'); renderAll(); say('Backup loaded.');
   };
   rd.readAsText(f); this.value = '';
 });
-$('btnBuy').addEventListener('click', function(){ track('buy-click'); });
+['click', 'auxclick'].forEach(function(t){ $('btnBuy').addEventListener(t, function(e){ if(t === 'auxclick' && e.button !== 1) return; trackNow('buy-click'); }); });
 $('btnUnlock').addEventListener('click', unlock);
 $('proKey').addEventListener('keydown', function(e){ if(e.key === 'Enter') unlock(); });
 /* another tab saved: take its copy unless a box is being typed in here */
@@ -950,16 +1071,20 @@ window.addEventListener('storage', function(e){ if(e.key === KEY || e.key === PR
 document.addEventListener('focusout', function(){ setTimeout(function(){ if(PENDING && !typing() && !$('ed').open){ PENDING = false; renderAll(); } }, 0); });
 
 if(!lsSet('hls.probe', 1)){ SAVE_OK = false; $('noSave').classList.remove('hide'); }
+var INAPP = /FBAN|FBAV|Instagram|Line\/|; wv\)/.test(navigator.userAgent || '');
+if(INAPP){ $('noSave').querySelector('span').textContent = 'You opened this inside an app (Facebook, Instagram…). Its browser may not keep your log: open the page in Safari or Chrome (menu ⋯ → Open in browser) before you start.'; $('noSave').classList.remove('hide'); }
 renderAll();
-try{ var seenPro = false; new IntersectionObserver(function(es){ es.forEach(function(x){ if(x.isIntersecting && !seenPro && !isPro()){ seenPro = true; track('pro-view'); } }); }).observe($('proSec')); }catch(e){}
-if(GC_CODE){ var gs = document.createElement('script'); gs.async = true; gs.src = '//gc.zgo.at/count.js'; gs.setAttribute('data-goatcounter', 'https://' + GC_CODE + '.goatcounter.com/count'); if(SELFTEST) gs.setAttribute('data-goatcounter-settings', '{"no_onload": true}'); document.head.appendChild(gs); }   // self-test: no pageview, so /hibernation-log visits stay real
+var AUTO_SCROLL = 0;
+try{ var seenPro = false; new IntersectionObserver(function(es){ es.forEach(function(x){ if(x.isIntersecting && !seenPro && !isPro() && Date.now() - AUTO_SCROLL > 1500 && document.visibilityState === 'visible'){ seenPro = true; track('pro-view'); } }); }, {threshold: 0.5}).observe($('proSec')); }catch(e){}
+if(GC_CODE){ var gs = document.createElement('script'); gs.async = true; gs.onload = function(){ if(!GC_READY) GC_READY = Date.now(); }; gs.src = '//gc.zgo.at/count.js'; gs.setAttribute('data-goatcounter', 'https://' + GC_CODE + '.goatcounter.com/count'); if(SELFTEST) gs.setAttribute('data-goatcounter-settings', '{"no_onload": true}'); document.head.appendChild(gs); }   // self-test: no pageview, so /hibernation-log visits stay real
 (function(){
   var q = new URLSearchParams(location.search);
   var via = (q.get('via') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20), af = (q.get('a') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
   if(VIA_EV) fireVia();
   if(af) track('aff-' + af);
-  if(q.get('bought') === '1'){ trackOnce('bought-return'); if(!isPro()) setTimeout(function(){ $('proSec').scrollIntoView(); $('proKey').focus(); }, 400); }
-  if(via.indexOf('selftest') === 0 && q.get('fire') === 'all'){ ALL_EVENTS.forEach(function(n){ track(n); }); }   // live check only
+  if(q.get('bought') === '1'){ trackOnce('bought-return'); if(!isPro()) setTimeout(function(){ AUTO_SCROLL = Date.now(); $('proSec').scrollIntoView(); $('proKey').focus(); }, 400); }
+  if(via.indexOf('selftest') === 0 && q.get('fire') === 'all'){ ALL_EVENTS.forEach(function(n){ track(n); }); setTimeout(function(){ try{ window.goatcounter.count({path: '/hibernation-log/selftest-pv', title: 'selftest pageview'}); }catch(e){} }, 1000); }   // live check only; the pageview path is checked on its own path
+  if(!SELFTEST && (mineT().length || mineF().some(function(f){ return f.temps.length; }))) checkReturn();   // opened its own log on a later day
 })();
 /* ---------- paid pass-on links (11-30; the same block as the other tools, only its last line differs) ---------- */
 (function(P, OWN, RE, HOME, PRICE){
@@ -988,7 +1113,7 @@ if(GC_CODE){ var gs = document.createElement('script'); gs.async = true; gs.src 
   }catch(err){} }
   ['click', 'auxclick'].forEach(function(t){ document.addEventListener(t, swap, true); });
 })('hls', 'hls.vias', /^(hlb\d{4}|hl[a-z0-9]{3})(-s)?$/, CHECKOUT_HOME, PRICE);
-window.HLS = {events:ALL_EVENTS, funnel:FUNNEL_EV, state:function(){ return S; }, pending:function(){ return QUEUE.length + (SENDING ? 1 : 0); }, today:TODAY, shareLink:shareLink};   // for tests
+window.HLS = {events:ALL_EVENTS, funnel:FUNNEL_EV, state:function(){ return S; }, pending:function(){ return QUEUE.length + (SENDING ? 1 : 0); }, queue:function(){ return [QUEUE.slice(), SENDING, GC_READY, WAITS]; }, today:TODAY, shareLink:shareLink};   // for tests
 })();
 </script>
 </body>
