@@ -124,7 +124,7 @@ dialog .fields .w{grid-column:1/-1}
 }
 @media print{
   body{background:#fff}
-  header.top,.hero,.example,#proSec,.share,footer,.addw,.addt,.side .btn,.side .card:last-of-type,#btnAddT,.x,#toast,dialog{display:none!important}
+  header.top,.hero,.example,#proSec,.share,footer,.addw,.addt,.side .btn,#setCard,#btnAddT,.x,#toast,dialog{display:none!important}
   .grid{grid-template-columns:1fr}
   body.sheeting > *:not(#sheet){display:none!important}
   body.sheeting #sheet{display:block!important;font-size:12px;color:#000}
@@ -162,7 +162,7 @@ dialog .fields .w{grid-column:1/-1}
   <main id="torts" aria-live="polite"></main>
   <aside class="side">
     <div id="fridges"></div>
-    <div class="card">
+    <div class="card" id="setCard">
       <h3>Settings</h3>
       <div class="row" style="margin-top:10px;justify-content:space-between">
         <span style="font-weight:650">Temperatures in</span>
@@ -184,7 +184,7 @@ dialog .fields .w{grid-column:1/-1}
   <ul>
     <li>Every tortoise and every fridge you have, this winter and next.</li>
     <li>A one-page sheet for the vet: start weight, every weigh-in with its percentage, the fridge's lowest and highest days, and the chart.</li>
-    <li>Read the file from your thermometer app (Govee, SensorPush, Inkbird, ThermoPro or any CSV): every reading becomes a daily low and high, no typing.</li>
+    <li>Read the file from your thermometer app (Govee, SensorPush, Inkbird, ThermoPro and most CSV files; if yours won't read, send it to me): every reading becomes a daily low and high, no typing.</li>
   </ul>
   <div id="proState"></div>
   <div id="proBuy">
@@ -242,6 +242,8 @@ dialog .fields .w{grid-column:1/-1}
   <p style="margin:8px 0">Export the readings from your thermometer's app as CSV (Govee, SensorPush, Inkbird, ThermoPro and most others can), then pick the file. Each day becomes one low and one high.</p>
   <div class="row"><label class="f" for="impFridge" style="margin:0">Into</label><select id="impFridge" style="width:auto"></select></div>
   <div class="row" style="margin-top:10px"><label class="btn" for="impFile" style="cursor:pointer">Choose file</label><input type="file" id="impFile" accept=".csv,.txt,text/csv" class="hide"></div>
+  <div id="impUnit" class="hide" style="margin-top:10px"><p style="margin:0 0 6px"><b>The file doesn't say. Are these °C or °F?</b></p><div class="row"><button type="button" class="btn small ghost" data-unit="C">°C</button><button type="button" class="btn small ghost" data-unit="F">°F</button></div></div>
+  <div id="impCol" class="hide" style="margin-top:10px"><p style="margin:0 0 6px"><b>This file has more than one temperature. Which one is inside the fridge?</b></p><div class="row" id="impCols"></div></div>
   <div id="impOrder" class="hide" style="margin-top:10px"><p style="margin:0 0 6px"><b>Dates like 01/02 in this file. Which comes first?</b></p><div class="row"><button type="button" class="btn small ghost" data-order="dmy">Day (01/02 = 1 Feb)</button><button type="button" class="btn small ghost" data-order="mdy">Month (01/02 = Jan 2)</button></div></div>
   <div id="impMsg" style="margin-top:10px"></div>
   <div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" class="btn ghost" id="impClose">Close</button></div>
@@ -307,13 +309,21 @@ var HL = (function(){
       else if(lossPct >= TOTAL_RED){ st = 'red'; why = 'total10'; }
       else if(lossPct >= TOTAL_AMBER){ st = 'amber'; why = 'total8'; }
       else if(g > w0 + tol){ st = 'check'; why = 'gain'; }
-      else if(over > tol){ st = 'amber'; why = stepOk && prevD > 0 ? 'paceearly' : 'pace'; }
+      else if(over > tol){ st = 'amber'; why = 'pace'; }
       else if(over > 0){ why = 'scale'; }   // over the line by less than the scale can tell apart
       out.rows.push({d: w.d, g: g, days: days, lossG: lossG, lossPct: lossPct, allowedG: allowedG, over: over, state: st, why: why, urine: !!w.urine, note: w.note || '',
                      prevD: prevD, stepLoss: stepLoss, stepDays: span});
       prevD = days; prevG = g;
     });
     if(!out.rows.length) { out.state = 'none'; return out; }
+    /* r2 N1: "lost more early on, normal since" only when the stretch from the first row over the line to the last spans 14+ days
+       and its own fitted rate is at or under 1% a month (no scale allowance): a steady fast loss stays "pace" */
+    var k = -1; out.rows.forEach(function(r, i){ if(k < 0 && r.over > tol) k = i; });
+    var lr = out.rows[out.rows.length - 1];
+    if(k >= 0 && lr.why === 'pace' && lr.days - out.rows[k].days >= 14){
+      var seg = fit(out.rows.slice(k).map(function(r){ return [r.days, r.g]; }));
+      if(seg && -seg.b * MONTH / w0 * 100 <= GUIDE_PCT_MONTH){ lr.why = 'paceearly'; lr.sinceD = out.rows[k].d; lr.sinceLoss = out.rows[k].g - lr.g; lr.sinceDays = lr.days - out.rows[k].days; }
+    }
     var last = out.rows[out.rows.length - 1];
     out.last = last; out.state = last.state; out.why = last.why;
     /* any red earlier in the season stays visible: urine passed once still means wake */
@@ -544,12 +554,14 @@ function drain(){
   if(!GC_READY) GC_READY = Date.now();   // normally set when count.js loads (gs.onload below)
   if(Date.now() - GC_READY < 1500){ SENDING = true; setTimeout(function(){ SENDING = false; drain(); }, 1500 - (Date.now() - GC_READY)); return; }
   var n = QUEUE.shift(); SENDING = true;
-  try{ window.goatcounter.count({path: n, title: n, event: true}); }catch(e){}
+  try{ if(n.indexOf('!pv:') === 0) window.goatcounter.count({path: n.slice(4), title: 'selftest pageview'}); else { window.goatcounter.count({path: n, title: n, event: true}); everSent(n); } }catch(e){}   // !pv: = a pageview (self-test only)
   setTimeout(function(){ SENDING = false; drain(); }, 700);
 }
 function trackOnce(name){ if(ONCE[name]) return; ONCE[name] = 1; track(name); }
 /* once per browser, ever (kept in localStorage outside the log, not in backups): so these count people, not people x days */
-function trackEver(name){ if(ONCE[name]) return; ONCE[name] = 1; var e = lsGet('hls.ever', {}); if(!e || typeof e !== 'object') e = {}; if(e[name] && !SELFTEST) return; e[name] = 1; lsSet('hls.ever', e); track(name); }
+var EVER = {};   // r2 N6: marked "sent" in hls.ever only after count() was called for it, so closing the page first doesn't lose it for good
+function trackEver(name){ if(ONCE[name]) return; ONCE[name] = 1; var e = lsGet('hls.ever', {}); if(e && typeof e === 'object' && e[name] && !SELFTEST) return; EVER[name] = 1; track(name); }
+function everSent(n){ var b = n.split('.')[0]; if(!EVER[b]) return; var e = lsGet('hls.ever', {}); if(!e || typeof e !== 'object') e = {}; e[b] = 1; lsSet('hls.ever', e); }
 /* send now, ahead of the queue (the Buy button leaves the page): at most 2 at once, inside GoatCounter's ~4/s */
 function trackNow(name){
   if(!GC_CODE || HUSH) return;
@@ -557,7 +569,7 @@ function trackNow(name){
   if(window.goatcounter && window.goatcounter.count){ list.forEach(function(n){ try{ window.goatcounter.count({path: n, title: n, event: true}); }catch(e){} }); }
   else QUEUE.unshift.apply(QUEUE, list);
 }
-window.addEventListener('pagehide', function(){ if(!(window.goatcounter && window.goatcounter.count)) return; var n = 0; while(QUEUE.length && n++ < 3){ var x = QUEUE.shift(); try{ window.goatcounter.count({path: x, title: x, event: true}); }catch(e){} } });
+window.addEventListener('pagehide', function(){ if(!(window.goatcounter && window.goatcounter.count)) return; var n = 0; while(QUEUE.length && n++ < 3){ var x = QUEUE.shift(); if(x.indexOf('!pv:') === 0) continue; try{ window.goatcounter.count({path: x, title: x, event: true}); everSent(x); }catch(e){} } });
 
 /* ---------- small helpers ---------- */
 function pad(n){ return (n < 10 ? '0' : '') + n; }
@@ -661,7 +673,8 @@ function verdictHTML(t, a){
   else if(why === 'total8') out.push('<b>' + n + ' has lost ' + pct(L.lossPct) + ' in total.</b> BVNA: no more than 8–10% over the whole hibernation. Time to talk to your vet about waking it.');
   else if(why === 'gain') out.push('<b>Heavier than when it went in (+' + g(-L.lossG) + ').</b> A sleeping tortoise shouldn\'t gain weight. Check the scale reads zero empty, then weigh again.');
   else if(why === 'pace') out.push('<b>Faster than 1% a month.</b> ' + n + ' has ' + lost + '. ' + line + ' That is ' + g(L.over) + ' over, more than your scale\'s ±' + g(a.tol / 2) + ' can explain. Check the fridge readings, and ring your vet if the next weigh-in is still losing this fast.');
-  else if(why === 'paceearly') out.push('<b>Lost more early on, on pace since.</b> ' + n + ' has ' + lost + ', ' + g(L.over) + ' more than the line allows by ' + fmt(L.d) + '. Since ' + (L.prevD ? fmt(HL.addDays(t.inDate, L.prevD)) : 'the start') + ' it has lost ' + g(Math.max(0, L.stepLoss)) + ' in ' + days(L.stepDays) + ', which is inside the line. Keep weighing; the total is what to watch.');
+  else if(why === 'paceearly') out.push('<b>Lost more early on, slower since.</b> ' + n + ' has ' + lost + ', ' + g(L.over) + ' more than the line allows by ' + fmt(L.d) + '. Since ' + fmt(L.sinceD) + ' it has lost ' + g(Math.max(0, L.sinceLoss)) + ' in ' + days(L.sinceDays) + ', no faster than 1% a month. Keep weighing; the total is what to watch.');
+  else if(a.coarse && (why === 'scale' || why === 'within')) out.push('<b>Your scale can\'t tell yet.</b> ' + n + ' has ' + lost + '. ' + line + ' A difference that small is inside your scale\'s ±' + g(a.tol / 2) + '.');
   else if(why === 'scale') out.push('<b>On the line.</b> ' + n + ' has ' + lost + '. ' + line + ' It is ' + g(L.over) + ' over, inside what your scale can tell apart (±' + g(a.tol / 2) + '). Weigh again next week.');
   else out.push('<b>On track.</b> ' + n + ' has ' + lost + '. ' + line);
   if(a.projWarn && a.state !== 'red' && !a.woke){
@@ -670,6 +683,7 @@ function verdictHTML(t, a){
       out.push('At this pace (' + pct(a.pace) + ' a month) it would reach ' + lim + ' around <b>' + fmt(when) + '</b>, before the planned wake date of ' + fmt(a.wake) + '.'); }
     if(cls === 's-ok') cls = 's-amber';
   }
+  if(a.woke){ out = out.map(function(x){ return x.replace(/ Weigh again next week\.| Keep weighing; the total is what to watch\.| and ring your vet if the next weigh-in is still losing this fast/g, ''); }); }
   if(a.woke) out.unshift('<b>Woke on ' + fmt(a.woke, true) + '</b> after ' + days(HL.diff(t.inDate, a.woke)) + '. Last weigh-in ' + g(L.g) + ', ' + lost + ' in all.');
   return '<div class="verdict ' + cls + '">' + out.map(function(x){ return '<p>' + x + '</p>'; }).join('') + extraNotes(t, a) + '</div>';
 }
@@ -683,7 +697,7 @@ var CHIP = {ok:'On track', amber:'Watch', check:'Check scale', red:'Wake / call 
 function chipFor(a){
   if(a.woke) return '<span class="chip s-none">Awake</span>';
   var s = a.state; if(s === 'ok' && a.projWarn) s = 'amber';
-  var label = s === 'amber' && a.state === 'ok' ? 'Pace too fast' : a.why === 'scale' ? 'On the line' : CHIP[s];
+  var label = s === 'amber' && a.state === 'ok' ? 'Pace too fast' : a.coarse && s === 'ok' ? 'Scale too coarse' : a.why === 'scale' ? 'On the line' : CHIP[s];
   return '<span class="chip s-' + s + '">' + label + '</span>';
 }
 
@@ -770,7 +784,7 @@ function tortHTML(t){
     h += '<details' + (a.rows.length <= 6 ? ' open' : '') + '><summary>' + a.rows.length + ' weigh-in' + (a.rows.length === 1 ? '' : 's') + '</summary><div class="tw"><table><thead><tr><th>Date</th><th class="n">Grams</th><th class="n">Lost</th><th class="n">Allowed loss</th><th></th><th></th></tr></thead><tbody>';
     h += '<tr><td>' + fmt(t.inDate) + ' (in)</td><td class="n">' + g(t.w0) + '</td><td class="n">–</td><td class="n">–</td><td></td><td></td></tr>';
     a.rows.forEach(function(r){
-      var tag = r.urine ? 'urine' : r.state === 'ok' ? '' : r.why === 'pace' ? 'fast' : r.why === 'gain' ? 'gain?' : r.why === 'total8' ? '≥8%' : r.why === 'total10' ? '≥10%' : '';
+      var tag = r.urine ? 'urine' : r.state === 'ok' ? '' : r.why === 'pace' ? 'fast' : r.why === 'paceearly' ? 'early loss' : r.why === 'gain' ? 'gain?' : r.why === 'total8' ? '≥8%' : r.why === 'total10' ? '≥10%' : '';
       h += '<tr><td>' + fmt(r.d) + '</td><td class="n">' + g(r.g) + '</td><td class="n">' + pct(r.lossPct) + '</td><td class="n">' + g(r.allowedG) + '</td><td>' + (tag ? '<span class="chip s-' + r.state + '">' + tag + '</span>' : '') + '</td><td><button class="x" title="Delete this weigh-in" aria-label="Delete weigh-in of ' + fmt(r.d) + '" data-delw="' + esc(t.id) + '|' + r.d + '|' + r.g + '">×</button></td></tr>';
     });
     h += '</tbody></table></div></details>';
@@ -878,7 +892,7 @@ function delEd(){
 
 /* ---------- logging ---------- */
 /* the date box still shows the day the page was opened: if it was left as it was and the day has moved on, use today (r1 #1) */
-function formDay(input){ var old = TODAY; refreshToday(); return input.value === input.defaultValue && input.value === old && old !== TODAY ? TODAY : input.value; }
+function formDay(input){ refreshToday(); return input.value === input.defaultValue && input.value < TODAY && input.getAttribute('max') === input.value ? TODAY : input.value; }   // r2 N2: left as drawn on an earlier day
 function addWeigh(form){
   var t = findT(form.getAttribute('data-weigh')); if(!t) return;
   if(t.ex){ say('This is the example tortoise. Press "Start with my tortoise" to log your own.'); return; }
@@ -900,7 +914,7 @@ function addWeigh(form){
   if(a.rows.length >= 3) trackEver('weigh-3');
   if(a.state === 'red') trackEver('flag-red'); else if(a.state === 'amber' || a.projWarn) trackEver('flag-amber');
   renderAll();
-  if(old) say('Replaced the ' + fmt(d) + ' weigh-in (' + g(old.g) + ' → ' + g(gg) + ').');
+  if(old) say('Replaced the ' + fmt(d) + ' weigh-in (' + g(old.g) + ' → ' + g(gg) + ').', function(){ var tt = findT(t.id); if(!tt) return; tt.weighs = tt.weighs.filter(function(w){ return w.d !== d; }).concat([old]); save(); renderAll(); track('undo'); });
   var el = $('t-' + t.id); if(el){ var v = el.querySelector('.verdict'); if(v) v.scrollIntoView({behavior:'smooth', block:'center'}); }
 }
 function addTemp(form){
@@ -911,11 +925,12 @@ function addTemp(form){
   if(lo === null && hi === null){ say('Type the low, the high, or one reading.'); form.min.focus(); return; }
   if((lo !== null && (lo < -30 || lo > 40)) || (hi !== null && (hi < -30 || hi > 40))){ say('That temperature looks wrong for a fridge. Check °C / °F in Settings.'); return; }
   if(S.unit === 'C' && [lo, hi].some(function(v){ return v !== null && v >= 32 && v <= 46; }) && !confirm('Is that °C? A fridge at ' + (hi !== null ? hi : lo) + '°C would be very warm. If you meant °F, press Cancel and switch to °F in Settings.')) return;
+  if(S.unit === 'F' && [form.min.value, form.max.value].some(function(v){ return v !== '' && +v <= 15; }) && !confirm('Is that °F? ' + (form.min.value || form.max.value) + '°F is well below freezing. If you meant °C, press Cancel and switch to °C in Settings.')) return;
   if(lo !== null && hi !== null && lo > hi){ var x = lo; lo = hi; hi = x; }
   var old = f.temps.filter(function(r){ return r.d === d; })[0];
   f.temps = f.temps.filter(function(r){ return r.d !== d; }); f.temps.push({d: d, min: lo, max: hi});
   started(); logged(); save(); track('temp-added'); renderAll();
-  if(old) say('Replaced the ' + fmt(d) + ' reading.');
+  if(old) say('Replaced the ' + fmt(d) + ' reading.', function(){ var ff = findF(f.id); if(!ff) return; ff.temps = ff.temps.filter(function(r){ return r.d !== d; }).concat([old]); save(); renderAll(); track('undo'); });
 }
 
 /* ---------- vet sheet (Pro) ---------- */
@@ -923,7 +938,7 @@ window.addEventListener('afterprint', function(){ document.body.classList.remove
 function sheet(id){
   var t = findT(id); if(!t) return;
   if(!isPro() && !t.ex) return proGate('The vet sheet');
-  var a = HL.analyze(t, {step: S.step, today: TODAY}), f = fridgeOf(t), ts = HL.tempSummary(f.temps, S.band, t.inDate, null);
+  var a = HL.analyze(t, {step: S.step, today: TODAY}), f = fridgeOf(t), ts = HL.tempSummary(f.temps, S.band, t.inDate, a.woke || TODAY);
   var h = '<h1>' + nm(t) + (t.species ? ' · ' + esc(t.species) : '') + ': hibernation record</h1>';
   h += '<p>Into the fridge ' + fmt(t.inDate, true) + ' at <b>' + g(t.w0) + '</b>' + (a.wake ? '; planned wake ' + fmt(a.wake, true) + ' (' + a.weeks + ' weeks)' : '') + (a.woke ? '; <b>woke ' + fmt(a.woke, true) + '</b>' : '') + '. Printed ' + fmt(TODAY, true) + '. Scale reads to ' + g(S.step) + '.</p>';
   if(a.last) h += '<p>Latest weigh-in ' + fmt(a.last.d, true) + ': <b>' + g(a.last.g) + '</b>, ' + (a.last.lossG >= 0 ? 'lost ' + g(a.last.lossG) + ' (' + pct(a.last.lossPct, 2) + ')' : 'gained ' + g(-a.last.lossG)) + ' in ' + days(a.last.days) + (a.pace !== null ? '; fitted pace ' + pct(a.pace, 2) + ' of start weight a month' : '') + '.</p>';
@@ -950,17 +965,20 @@ function openImp(fid){
   $('impFridge').value = fid; $('impMsg').innerHTML = ''; $('impOrder').classList.add('hide');
   var dlg = $('imp'); if(dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
 }
-function runImp(order){
-  var p = HL.parseSensor(impText, {order: order}), f = findF($('impFridge').value);
+var IMP = {};
+function runImp(){
+  var p = HL.parseSensor(impText, IMP), f = findF($('impFridge').value);
+  ['impOrder', 'impUnit', 'impCol'].forEach(function(id){ $(id).classList.add('hide'); });
+  if(p.error === 'col'){ $('impCols').innerHTML = p.cols.map(function(c){ return '<button type="button" class="btn small ghost" data-col="' + c.i + '">' + esc(c.name) + '</button>'; }).join(''); $('impCol').classList.remove('hide'); $('impMsg').innerHTML = ''; return; }
+  if(p.error === 'unit'){ $('impUnit').classList.remove('hide'); $('impMsg').innerHTML = ''; return; }
   if(p.error === 'order'){ $('impOrder').classList.remove('hide'); $('impMsg').innerHTML = ''; return; }
-  $('impOrder').classList.add('hide');
   if(p.error || !p.days.length || !f){ track('import-fail'); $('impMsg').innerHTML = '<span class="err">Couldn\'t find dates and temperatures in that file. It needs a column of dates/times and a column of temperatures. Send it to sam@samsbench.com and I\'ll make it read.</span>'; return; }
   var have = {}; f.temps.forEach(function(r){ have[r.d] = r; });
   var added = 0, replaced = 0;
   p.days.forEach(function(d){ if(have[d.d]) replaced++; else added++; have[d.d] = {d: d.d, min: d.min, max: d.max, src: 'file'}; });
   f.temps = Object.keys(have).sort().map(function(k){ return have[k]; });
   started(); logged(); save(); track('logger-import'); renderAll();
-  $('impMsg').innerHTML = '<p class="ok" style="color:var(--green);font-weight:700">Read ' + p.rows.toLocaleString('en-US') + ' readings from "' + esc(p.col) + '" (' + (p.unit === 'F' ? '°F' : '°C') + (p.unitGuessed ? ', judged from the numbers' : '') + '): ' + p.days.length + ' days, ' + added + ' new' + (replaced ? ', ' + replaced + ' replaced' : '') + '.' + (p.skipped ? ' Skipped ' + p.skipped + ' lines without a date or number.' : '') + '</p>';
+  $('impMsg').innerHTML = '<p class="ok" style="color:var(--green);font-weight:700">Read ' + p.rows.toLocaleString('en-US') + ' readings from "' + esc(p.col) + '" (' + (p.unit === 'F' ? '°F' : '°C') + (IMP.unit && !/°|℃|℉|celsius|fahrenheit/i.test(p.col) ? ', as you said' : '') + '): ' + p.days.length + ' days, ' + added + ' new' + (replaced ? ', ' + replaced + ' replaced' : '') + '.' + (p.skipped ? ' Skipped ' + p.skipped + ' lines without a date or number.' : '') + '</p>';
 }
 
 /* ---------- Pro unlock ---------- */
@@ -1036,9 +1054,11 @@ $('step').addEventListener('change', function(){ var v = +this.value; S.step = v
 $('impFile').addEventListener('change', function(){
   var file = this.files && this.files[0]; if(!file) return;
   if(file.size > 15e6){ $('impMsg').innerHTML = '<span class="err">That file is over 15 MB. Export a shorter date range.</span>'; this.value = ''; return; }
-  var rd = new FileReader(); rd.onload = function(){ impText = String(rd.result || ''); runImp(); }; rd.readAsText(file); this.value = '';
+  var rd = new FileReader(); rd.onload = function(){ impText = String(rd.result || ''); IMP = {}; runImp(); }; rd.readAsText(file); this.value = '';
 });
-[].forEach.call(document.querySelectorAll('[data-order]'), function(b){ b.addEventListener('click', function(){ if(impText) runImp(b.getAttribute('data-order')); }); });
+[].forEach.call(document.querySelectorAll('[data-order]'), function(b){ b.addEventListener('click', function(){ if(impText){ IMP.order = b.getAttribute('data-order'); runImp(); } }); });
+[].forEach.call(document.querySelectorAll('[data-unit]'), function(b){ b.addEventListener('click', function(){ if(impText){ IMP.unit = b.getAttribute('data-unit'); runImp(); } }); });
+$('impCols').addEventListener('click', function(e){ var b = e.target.closest('[data-col]'); if(b && impText){ IMP.col = +b.getAttribute('data-col'); runImp(); } });
 $('impClose').addEventListener('click', function(){ var d = $('imp'); if(d.close) try{ d.close(); }catch(e){} d.removeAttribute('open'); });
 $('btnShare').addEventListener('click', function(){ copyText(shareLink(), 'Link copied. Paste it into a message or email.'); track('share-copy'); });
 function backup(){ refreshToday(); track('backup'); if(!S.example){ S.lastBackup = TODAY; save(); } download('hibernation-log-backup-' + TODAY + '.json', JSON.stringify(S, null, 1), 'application/json'); renderBackup(); }
@@ -1072,7 +1092,7 @@ document.addEventListener('focusout', function(){ setTimeout(function(){ if(PEND
 
 if(!lsSet('hls.probe', 1)){ SAVE_OK = false; $('noSave').classList.remove('hide'); }
 var INAPP = /FBAN|FBAV|Instagram|Line\/|; wv\)/.test(navigator.userAgent || '');
-if(INAPP){ $('noSave').querySelector('span').textContent = 'You opened this inside an app (Facebook, Instagram…). Its browser may not keep your log: open the page in Safari or Chrome (menu ⋯ → Open in browser) before you start.'; $('noSave').classList.remove('hide'); }
+if(INAPP){ track('inapp'); $('noSave').querySelector('span').textContent = 'You opened this inside an app (Facebook, Instagram…). Its browser may not keep your log: open the page in Safari or Chrome (menu ⋯ → Open in browser) before you start.'; $('noSave').classList.remove('hide'); }
 renderAll();
 var AUTO_SCROLL = 0;
 try{ var seenPro = false; new IntersectionObserver(function(es){ es.forEach(function(x){ if(x.isIntersecting && !seenPro && !isPro() && Date.now() - AUTO_SCROLL > 1500 && document.visibilityState === 'visible'){ seenPro = true; track('pro-view'); } }); }, {threshold: 0.5}).observe($('proSec')); }catch(e){}
@@ -1083,7 +1103,7 @@ if(GC_CODE){ var gs = document.createElement('script'); gs.async = true; gs.onlo
   if(VIA_EV) fireVia();
   if(af) track('aff-' + af);
   if(q.get('bought') === '1'){ trackOnce('bought-return'); if(!isPro()) setTimeout(function(){ AUTO_SCROLL = Date.now(); $('proSec').scrollIntoView(); $('proKey').focus(); }, 400); }
-  if(via.indexOf('selftest') === 0 && q.get('fire') === 'all'){ ALL_EVENTS.forEach(function(n){ track(n); }); setTimeout(function(){ try{ window.goatcounter.count({path: '/hibernation-log/selftest-pv', title: 'selftest pageview'}); }catch(e){} }, 1000); }   // live check only; the pageview path is checked on its own path
+  if(via.indexOf('selftest') === 0 && q.get('fire') === 'all'){ ALL_EVENTS.forEach(function(n){ track(n); }); QUEUE.push('!pv:/hibernation-log/selftest-pv'); drain(); }   // live check only; the pageview path is checked on its own path
   if(!SELFTEST && (mineT().length || mineF().some(function(f){ return f.temps.length; }))) checkReturn();   // opened its own log on a later day
 })();
 /* ---------- paid pass-on links (11-30; the same block as the other tools, only its last line differs) ---------- */
