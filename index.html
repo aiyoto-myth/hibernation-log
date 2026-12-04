@@ -1,0 +1,995 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hibernation Log · tortoise fridge hibernation weigh-in and temperature check</title>
+<meta name="description" content="For tortoises hibernating in a fridge: type each weigh-in and see at once whether the weight loss is inside the vets' 1%-a-month guideline, when it would reach 8–10%, and whether the fridge stayed at 3–7°C. Free, no sign-up.">
+<link rel="canonical" href="https://samsbench.com/hibernation-log/">
+<meta property="og:title" content="Hibernation Log: is your tortoise losing weight too fast?">
+<meta property="og:description" content="Each weigh-in checked against the 1%-a-month line, each fridge reading against 3–7°C. Free, no sign-up.">
+<meta property="og:image" content="https://samsbench.com/hibernation-log/og.png">
+<meta property="og:url" content="https://samsbench.com/hibernation-log/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --frost:#e9f0ee; --card:#fbfdfc; --ink:#10201d; --line:#c9d6d2; --line2:#a9bbb6;
+  --shell:#8a5a14; --shellbg:#f6ead3; --ice:#1f5f86; --icebg:#dcebf4;
+  --red:#a8231b; --redbg:#fbe4e1; --amber:#7d5300; --amberbg:#fbefcf; --green:#1c6646; --greenbg:#dcf0e4;
+  --r:12px;
+  --disp:'Fraunces', Georgia, 'Times New Roman', serif;
+  --body:system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--frost);color:var(--ink);font:16px/1.5 var(--body)}
+a{color:var(--ice)}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 16px}
+.hide{display:none!important}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 4px}
+.brand{font:800 20px/1 var(--disp);letter-spacing:-.01em;display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none}
+.brand svg{flex:none}
+header.top nav a{font-weight:600;text-decoration:none;color:var(--ink);border:1.5px solid var(--ink);border-radius:999px;padding:5px 12px;font-size:14px}
+.hero{padding:18px 0 10px;display:grid;grid-template-columns:1.4fr 1fr;gap:28px;align-items:end}
+h1{font:800 clamp(30px,5.2vw,52px)/1.02 var(--disp);letter-spacing:-.02em;margin:0}
+.hero p{margin:12px 0 0;font-size:17px;max-width:36em}
+.rule{border:1.5px solid var(--ink);border-radius:var(--r);padding:12px 14px;background:var(--card);font-size:14px}
+.rule b{font:700 22px/1.1 var(--disp);display:block}
+.rule .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+h2{font:700 24px/1.15 var(--disp);margin:0}
+h3{font:700 18px/1.2 var(--disp);margin:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid var(--ink);background:var(--ink);color:#fbfdfc;border-radius:10px;padding:9px 15px;font-weight:650;cursor:pointer;text-decoration:none;min-height:42px}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.small{padding:5px 11px;min-height:34px;font-size:14px}
+.btn:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=text],input[type=number],input[type=date],input[type=email],select,textarea{border:1.5px solid var(--line2);border-radius:9px;background:#fff;padding:8px 10px;min-height:42px;width:100%}
+label.f{display:block;font-weight:650;font-size:14px;margin:0 0 4px}
+.example{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--shellbg);border:1.5px solid var(--shell);border-radius:var(--r);padding:12px 14px;margin:14px 0 4px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start;margin-top:14px}
+.card{background:var(--card);border:1.5px solid var(--ink);border-radius:var(--r);padding:16px;margin-bottom:18px}
+.card.ex{border-style:dashed}
+.thead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.thead .who{font-size:14px}
+.chip{display:inline-block;border-radius:999px;padding:3px 10px;font-weight:700;font-size:13px;border:1.5px solid}
+.s-ok{background:var(--greenbg);color:var(--green);border-color:var(--green)}
+.s-amber,.s-check{background:var(--amberbg);color:var(--amber);border-color:var(--amber)}
+.s-red{background:var(--redbg);color:var(--red);border-color:var(--red)}
+.s-none,.s-setup{background:#fff;color:var(--ink);border-color:var(--line2)}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 6px}
+.nums div{border-top:1.5px solid var(--ink);padding-top:6px}
+.nums b{font:800 26px/1.05 var(--disp);display:block;font-variant-numeric:tabular-nums}
+.nums span{font-size:13px}
+.verdict{border-radius:10px;padding:10px 12px;margin:10px 0;border:1.5px solid;font-size:15px}
+.verdict p{margin:0}.verdict p+p{margin-top:6px}
+.chart{width:100%;height:auto;display:block;margin:8px 0 2px}
+.chart text{font:12px var(--body);fill:var(--ink)}
+.addw{display:grid;grid-template-columns:150px 120px 1fr auto;gap:8px;align-items:end;margin-top:10px;background:var(--icebg);border-radius:10px;padding:10px}
+.addw .ck{display:flex;gap:6px;align-items:center;font-size:14px;font-weight:600;min-height:42px}
+.addw .ck input{width:20px;height:20px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{white-space:nowrap}
+.tw{overflow-x:auto}
+th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line)}
+th{font-weight:700;border-bottom:1.5px solid var(--ink)}
+td.n,th.n{text-align:right}
+.x{border:0;background:none;cursor:pointer;font-size:18px;line-height:1;padding:2px 6px;color:var(--ink)}
+details summary{cursor:pointer;font-weight:650;margin-top:10px}
+.strip{width:100%;height:auto;display:block}
+.strip text{font:11px var(--body);fill:var(--ink)}
+.side .card{padding:14px}
+.addt{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;align-items:end}
+.addt .btn{grid-column:1/-1}
+.set{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.unit{display:inline-flex;border:1.5px solid var(--ink);border-radius:9px;overflow:hidden}
+.unit button{border:0;background:#fff;padding:7px 14px;font-weight:700;cursor:pointer}
+.unit button[aria-pressed=true]{background:var(--ink);color:#fbfdfc}
+#proSec{background:var(--ink);color:#fbfdfc;border-radius:var(--r);padding:22px;margin:6px 0 22px}
+#proSec h2{color:#fbfdfc}
+#proSec ul{margin:8px 0 14px;padding-left:20px}
+#proSec .btn{background:var(--shellbg);color:var(--ink);border-color:var(--shellbg)}
+#proSec .btn.ghost{background:transparent;color:#fbfdfc;border-color:#fbfdfc}
+#proSec input{color:var(--ink)}
+#proSec .ok{color:#bff0cf;font-weight:700}
+#proSec .err{color:#ffb4a3}
+.share{border:1.5px dashed var(--ink);border-radius:var(--r);padding:14px;margin:0 0 22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.share p{margin:0;max-width:40em}
+footer{border-top:1.5px solid var(--line2);padding:18px 0 40px;font-size:14px}
+footer h3{font-size:16px;margin:16px 0 4px}
+footer ol{margin:4px 0 0;padding-left:20px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fbfdfc;padding:10px 16px;border-radius:10px;display:none;z-index:50;max-width:92vw;font-weight:600}
+dialog{border:1.5px solid var(--ink);border-radius:var(--r);padding:18px;max-width:520px;width:calc(100% - 32px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(16,32,29,.45)}
+dialog .fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+dialog .fields .w{grid-column:1/-1}
+.err{color:var(--red);font-weight:650}
+#sheet{display:none}
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr}
+  .grid{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .addw{grid-template-columns:1fr 1fr}
+  .addw .ck{grid-column:1/-1;min-height:30px}
+  .addw .btn{grid-column:1/-1}
+  .nums b{font-size:19px}
+  table{font-size:13px}
+  th,td{padding:6px 3px}
+  dialog .fields{grid-template-columns:1fr}
+}
+@media print{
+  body{background:#fff}
+  body > *:not(#sheet){display:none!important}
+  #sheet{display:block!important;font-size:12px;color:#000}
+  #sheet h1{font-size:22px}
+  #sheet table{font-size:11px}
+  #sheet .pb{page-break-before:always}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="./"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><ellipse cx="15" cy="17" rx="12" ry="9" fill="#8a5a14"/><path d="M8 17l4-5h6l4 5-4 5h-6z" fill="#f6ead3"/><circle cx="27" cy="13" r="2.4" fill="#8a5a14"/></svg>Hibernation Log</a>
+  <nav><a href="#proSec">Pro</a></nav>
+</header>
+
+<section class="hero">
+  <div>
+    <h1>Weigh your tortoise, type the grams, see if it's on track.</h1>
+    <p>For tortoises hibernating in a fridge. Each weigh-in is checked against the 1%-a-month guideline, and the log shows when the loss would reach 8–10%. Each fridge reading is checked against 3–7°C. Free, no sign-up, nothing leaves your browser.</p>
+  </div>
+  <div class="rule">
+    <div class="two">
+      <div><b>≤ 1% a month</b>of the weight it went in at. Over 8–10% in total: wake it (BVNA).</div>
+      <div><b>5°C ± 2</b>steady in the fridge. Under 0°C risks blindness, over 10°C burns weight (Tortoise Trust, BVNA).</div>
+    </div>
+  </div>
+</section>
+
+<div class="example hide" id="noSave" role="alert" style="background:var(--redbg);border-color:var(--red)"><span>This browser isn't keeping your log (private window or blocked site data). Use "Save a backup file" at the bottom before you close the page.</span></div>
+<div class="example hide" id="exBar"><span><b>This is an example tortoise</b> so you can see what the log does. Your own tortoises replace it.</span><button class="btn" id="btnStart">Start with my tortoise</button></div>
+
+<div class="grid">
+  <main id="torts" aria-live="polite"></main>
+  <aside class="side">
+    <div id="fridges"></div>
+    <div class="card">
+      <h3>Settings</h3>
+      <div class="row" style="margin-top:10px;justify-content:space-between">
+        <span style="font-weight:650">Temperatures in</span>
+        <span class="unit" role="group" aria-label="Temperature unit"><button type="button" id="uC" aria-pressed="true">°C</button><button type="button" id="uF" aria-pressed="false">°F</button></span>
+      </div>
+      <div class="set" style="margin-top:10px">
+        <div><label class="f" for="step">Scale reads to (g)</label><input type="number" id="step" min="0.1" max="50" step="0.1" inputmode="decimal"></div>
+        <div><label class="f" for="bandLo">Fridge band</label><div class="row" style="gap:4px;flex-wrap:nowrap"><input type="number" id="bandLo" step="0.5" inputmode="decimal" aria-label="Lowest fine temperature"><span>to</span><input type="number" id="bandHi" step="0.5" inputmode="decimal" aria-label="Highest fine temperature"></div></div>
+      </div>
+      <p style="margin:8px 0 0;font-size:14px">A kitchen scale that shows whole grams reads to 1 g. Two readings can differ by twice that without the tortoise changing, so the log only calls a weigh-in fast when it is over the line by more than that.</p>
+    </div>
+    <button class="btn ghost" id="btnAddT" style="width:100%">+ Add another tortoise</button>
+  </aside>
+</div>
+
+<section id="proSec">
+  <h2>Hibernation Log Pro · <span id="priceTag">$9</span> once</h2>
+  <p style="margin:0">The free log covers one tortoise and one fridge, every weigh-in and every reading, for as long as you like. Pro is for keepers with more than one:</p>
+  <ul>
+    <li>Every tortoise and every fridge you have, this winter and next.</li>
+    <li>A one-page sheet for the vet: start weight, every weigh-in with its percentage, the fridge's lowest and highest days, and the chart.</li>
+    <li>Read the file from your thermometer app (Govee, SensorPush, Inkbird, ThermoPro or any CSV): every reading becomes a daily low and high, no typing.</li>
+  </ul>
+  <div id="proState"></div>
+  <div id="proBuy">
+    <div class="row"><a class="btn" id="btnBuy" href="#" rel="noopener">Get Pro for <span class="pp">$9</span></a><span>Pay once. No subscription.</span></div>
+    <p style="margin:8px 0 12px;font-size:14px">Secure checkout by Whop, a payment company. Card, Apple Pay or PayPal.</p>
+    <label for="proKey"><b>Got a code from a club, rescue or newsletter? Type it here. Already bought? Enter the email you paid with.</b></label>
+    <div class="row" style="margin-top:6px"><input type="email" id="proKey" placeholder="you@example.com or gift code" style="flex:1 1 220px"><button class="btn ghost" id="btnUnlock">Unlock Pro</button></div>
+    <div id="proMsg" style="margin-top:6px"></div>
+  </div>
+</section>
+
+<section class="share" id="shareSec">
+  <p><b>Know someone with a tortoise in the fridge this winter?</b> Send them the page. Their log stays in their own browser.</p>
+  <button class="btn small ghost" id="btnShare">Copy a link to send them</button>
+</section>
+
+<footer>
+  <div class="row" style="justify-content:space-between">
+    <div class="row"><button class="btn small ghost" id="btnBackup">Save a backup file</button><label class="btn small ghost" for="fileIn" style="cursor:pointer">Load a backup</label><input type="file" id="fileIn" accept=".json,application/json" class="hide"></div>
+    <span>Your log stays in this browser. Nothing is sent anywhere.</span>
+  </div>
+  <h3>Where the numbers come from</h3>
+  <ol>
+    <li>Weight: "make sure weight loss does not exceed one per cent of body weight per month" and "No tortoise should lose more than eight to 10 per cent of its body weight during hibernation"; a tortoise that urinates "should be woken". William Lewis, British Veterinary Nursing Association (<a href="https://bvna.org.uk/blog/hibernating-tortoises-navigating-the-pitfalls-by-william-lewis" rel="noopener">BVNA</a>).</li>
+    <li>Fridge: "a stable temperature of 5 Celsius, or 40 °F ... no more than a +/- variation of 2 degrees" (<a href="https://www.tortoisetrust.org/articles/Refrigerator.htm" rel="noopener">Tortoise Trust</a>). Below 0°C "may lead to blindness"; much above 10°C means weight loss and toxins (BVNA). This log turns red at 1°C so there is a degree in hand.</li>
+  </ol>
+  <p style="margin:12px 0 0">This is a record-keeping aid, not veterinary advice. If anything looks wrong, or you're unsure, ring a vet who sees reptiles. Hibernation Log is a small tool from <a href="https://samsbench.com/">samsbench.com</a>.</p>
+<p class="sb-contact" style="margin:10px 0 0;font-size:14px">Questions or refunds: <a href="mailto:sam@samsbench.com">sam@samsbench.com</a> · <a href="https://samsbench.com/privacy/">Privacy</a> · <a href="https://samsbench.com/terms/">Terms</a> · <a href="https://samsbench.com/refund/">Refunds (30 days)</a></p></footer>
+</div>
+
+<dialog id="ed">
+  <form id="edForm" method="dialog">
+    <h2 id="edTitle">Your tortoise</h2>
+    <div class="fields">
+      <div><label class="f" for="fName">Name</label><input type="text" id="fName" maxlength="60" autocomplete="off" required></div>
+      <div><label class="f" for="fSpecies">Species</label><input type="text" id="fSpecies" list="spList" maxlength="60" autocomplete="off"></div>
+      <div><label class="f" for="fW0">Weight going into the fridge (g)</label><input type="number" id="fW0" min="1" step="0.1" inputmode="decimal" required></div>
+      <div><label class="f" for="fIn">Date into the fridge</label><input type="date" id="fIn" required></div>
+      <div><label class="f" for="fWeeks">Planned weeks asleep</label><input type="number" id="fWeeks" min="1" max="30" step="1" inputmode="numeric" placeholder="e.g. 8"></div>
+      <div><label class="f" for="fFridge">Fridge</label><select id="fFridge"></select></div>
+      <p class="w" style="margin:0;font-size:14px">Use the weight on the day it goes into the fridge, after the wind-down fast and the last bath. Every percentage is worked out from this number.</p>
+    </div>
+    <div id="edMsg" class="err"></div>
+    <div class="row" style="justify-content:space-between">
+      <button type="button" class="btn small ghost" id="btnDel">Delete tortoise</button>
+      <div class="row"><button type="button" class="btn ghost" id="btnCancel">Cancel</button><button type="submit" class="btn" id="btnSave">Save</button></div>
+    </div>
+  </form>
+</dialog>
+<datalist id="spList"><option value="Hermann's"><option value="Horsfield (Russian)"><option value="Spur-thighed (Greek)"><option value="Marginated"><option value="Box turtle"><option value="Desert tortoise"></datalist>
+
+<dialog id="imp">
+  <h2>Read a thermometer file</h2>
+  <p style="margin:8px 0">Export the readings from your thermometer's app as CSV (Govee, SensorPush, Inkbird, ThermoPro and most others can), then pick the file. Each day becomes one low and one high.</p>
+  <div class="row"><label class="f" for="impFridge" style="margin:0">Into</label><select id="impFridge" style="width:auto"></select></div>
+  <div class="row" style="margin-top:10px"><label class="btn" for="impFile" style="cursor:pointer">Choose file</label><input type="file" id="impFile" accept=".csv,.txt,text/csv" class="hide"></div>
+  <div id="impOrder" class="hide" style="margin-top:10px"><p style="margin:0 0 6px"><b>Dates like 01/02 in this file. Which comes first?</b></p><div class="row"><button type="button" class="btn small ghost" data-order="dmy">Day (01/02 = 1 Feb)</button><button type="button" class="btn small ghost" data-order="mdy">Month (01/02 = Jan 2)</button></div></div>
+  <div id="impMsg" style="margin-top:10px"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" class="btn ghost" id="impClose">Close</button></div>
+</dialog>
+
+<div id="sheet"></div>
+<div id="toast" role="status"></div>
+
+<script>
+/*CORE-START*/
+var HL = (function(){
+  'use strict';
+  var MONTH = 30.44;                 // days in an average month
+  var GUIDE_PCT_MONTH = 1;           // BVNA (Lewis, VNJ 2010): "make sure weight loss does not exceed one per cent of body weight per month"
+  var TOTAL_AMBER = 8, TOTAL_RED = 10;   // BVNA: "No tortoise should lose more than eight to 10 per cent of its body weight during hibernation"
+  var BAND = {lo: 3, hi: 7};         // Tortoise Trust: "a stable temperature of 5 Celsius ... no more than a +/- variation of 2 degrees"
+  var COLD_RED = 1, HOT_RED = 10;    // BVNA: below 0°C "may lead to blindness"; "much above 10°C" weight loss and toxins. 1°C keeps a degree in hand.
+
+  function valid(s){ if(typeof s !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return false; var d = new Date(s + 'T00:00:00Z'); return !isNaN(d) && d.toISOString().slice(0, 10) === s; }
+  function dayNum(s){ return Math.round(Date.parse(s + 'T00:00:00Z') / 864e5); }
+  function fromNum(n){ return new Date(n * 864e5).toISOString().slice(0, 10); }
+  function addDays(s, n){ return fromNum(dayNum(s) + n); }
+  function diff(a, b){ return dayNum(b) - dayNum(a); }
+  function round(v, p){ var m = Math.pow(10, p || 0); return Math.round(v * m) / m; }
+  function cToF(c){ return c * 9 / 5 + 32; }
+  function fToC(f){ return (f - 32) * 5 / 9; }
+
+  /* Scale tolerance: a reading can be off by one step either way, so two steps between two readings. */
+  function tolerance(step){ step = +step > 0 ? +step : 1; return 2 * step; }
+
+  /* Least-squares line through (day, grams), baseline included. */
+  function fit(pts){
+    var n = pts.length; if(n < 2) return null;
+    var sx = 0, sy = 0, sxx = 0, sxy = 0;
+    pts.forEach(function(p){ sx += p[0]; sy += p[1]; sxx += p[0] * p[0]; sxy += p[0] * p[1]; });
+    var den = n * sxx - sx * sx; if(!den) return null;
+    var b = (n * sxy - sx * sy) / den, a = (sy - b * sx) / n;
+    return {a: a, b: b};
+  }
+
+  /* t = {w0, inDate, planWeeks, weighs:[{d, g, urine}]}; opt = {step, today} */
+  function analyze(t, opt){
+    opt = opt || {};
+    var w0 = +t.w0, tol = tolerance(opt.step), out = {rows: [], tol: tol, state: 'none', why: '', pace: null, proj8: null, proj10: null, projWarn: false, wake: null, week: null, weeks: null, span: 0};
+    if(!(w0 > 0) || !valid(t.inDate)) { out.state = 'setup'; return out; }
+    var weeks = +t.planWeeks > 0 ? Math.round(+t.planWeeks) : 0;
+    out.weeks = weeks || null;
+    out.wake = weeks ? addDays(t.inDate, weeks * 7) : null;
+    if(valid(opt.today)){ var dd = diff(t.inDate, opt.today); out.week = dd < 0 ? 0 : Math.floor(dd / 7) + 1; out.daysIn = dd; }
+    var ws = (t.weighs || []).filter(function(w){ return valid(w.d) && +w.g > 0 && diff(t.inDate, w.d) >= 0; })
+      .slice().sort(function(a, b){ return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; });
+    ws.forEach(function(w){
+      var days = diff(t.inDate, w.d), g = +w.g, lossG = w0 - g, lossPct = lossG / w0 * 100,
+          allowedG = w0 * GUIDE_PCT_MONTH / 100 * days / MONTH, over = lossG - allowedG, st = 'ok', why = 'within';
+      if(w.urine){ st = 'red'; why = 'urine'; }
+      else if(lossPct >= TOTAL_RED){ st = 'red'; why = 'total10'; }
+      else if(lossPct >= TOTAL_AMBER){ st = 'amber'; why = 'total8'; }
+      else if(g > w0 + tol){ st = 'check'; why = 'gain'; }
+      else if(over > tol){ st = 'amber'; why = 'pace'; }
+      else if(over > 0){ why = 'scale'; }   // over the line by less than the scale can tell apart
+      out.rows.push({d: w.d, g: g, days: days, lossG: lossG, lossPct: lossPct, allowedG: allowedG, over: over, state: st, why: why, urine: !!w.urine, note: w.note || ''});
+    });
+    if(!out.rows.length) { out.state = 'none'; return out; }
+    var last = out.rows[out.rows.length - 1];
+    out.last = last; out.state = last.state; out.why = last.why;
+    /* any red earlier in the season stays visible: urine passed once still means wake */
+    out.rows.forEach(function(r){ if(r.state === 'red' && out.state !== 'red'){ out.state = 'red'; out.why = r.why; out.redAt = r.d; } });
+    out.span = last.days;
+    var pts = [[0, w0]].concat(out.rows.map(function(r){ return [r.days, r.g]; }));
+    var f = fit(pts);
+    if(f && last.days >= 14 && out.rows.length >= 2){
+      out.slope = f.b;                                   // grams per day (negative = losing)
+      out.pace = -f.b * MONTH / w0 * 100;                // % of starting weight per month
+      if(f.b < 0){
+        var x8 = (w0 * (1 - TOTAL_AMBER / 100) - f.a) / f.b, x10 = (w0 * (1 - TOTAL_RED / 100) - f.a) / f.b;
+        out.proj8 = addDays(t.inDate, Math.max(0, Math.ceil(x8)));
+        out.proj10 = addDays(t.inDate, Math.max(0, Math.ceil(x10)));
+        if(out.wake && out.proj10 <= out.wake) out.projWarn = 'ten';
+        else if(out.wake && out.proj8 <= out.wake) out.projWarn = 'eight';
+      }
+    }
+    return out;
+  }
+
+  /* fridge reading in °C: min and max for a day (one reading: both the same) */
+  function tempState(minC, maxC, band){
+    band = band || BAND;
+    var lo = isFinite(minC) && minC !== null && minC !== '' ? +minC : +maxC, hi = isFinite(maxC) && maxC !== null && maxC !== '' ? +maxC : +minC;
+    if(!isFinite(lo) || !isFinite(hi)) return {state: 'none', why: ''};
+    if(lo > hi){ var x = lo; lo = hi; hi = x; }
+    if(lo <= COLD_RED) return {state: 'red', why: 'freeze', lo: lo, hi: hi};
+    if(hi > HOT_RED) return {state: 'red', why: 'hot', lo: lo, hi: hi};
+    if(lo < band.lo) return {state: 'amber', why: 'cold', lo: lo, hi: hi};
+    if(hi > band.hi) return {state: 'amber', why: 'warm', lo: lo, hi: hi};
+    return {state: 'ok', why: 'band', lo: lo, hi: hi};
+  }
+
+  function tempSummary(temps, band, from, to){
+    var rows = (temps || []).filter(function(r){ return valid(r.d) && (!from || r.d >= from) && (!to || r.d <= to); });
+    var s = {days: rows.length, ok: 0, amber: 0, red: 0, lo: null, hi: null, loD: null, hiD: null};
+    rows.forEach(function(r){
+      var t = tempState(r.min, r.max, band); if(t.state === 'none') return;
+      s[t.state]++;
+      if(s.lo === null || t.lo < s.lo){ s.lo = t.lo; s.loD = r.d; }
+      if(s.hi === null || t.hi > s.hi){ s.hi = t.hi; s.hiD = r.d; }
+    });
+    return s;
+  }
+
+  /* ---------- data logger files (Govee, SensorPush, Inkbird, ThermoPro, any CSV with a time and a temperature column) ---------- */
+  function splitLine(line, delim){
+    var out = [], cur = '', q = false;
+    for(var i = 0; i < line.length; i++){
+      var c = line[i];
+      if(c === '"'){ if(q && line[i + 1] === '"'){ cur += '"'; i++; } else q = !q; }
+      else if(c === delim && !q){ out.push(cur.trim()); cur = ''; }
+      else cur += c;
+    }
+    out.push(cur.trim()); return out;
+  }
+  var RE_YMD = /^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})(?:$|[ T,])/, RE_XYY = /^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4}|\d{2})(?:$|[ T,])/, RE_EPOCH = /^\d{10}(\d{3})?$/;
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function dateCell(s){ s = String(s || '').replace(/^"|"$/g, '').trim(); return RE_YMD.test(s) || RE_XYY.test(s) || RE_EPOCH.test(s); }
+  function num(s, comma){ s = String(s || '').replace(/[°℃℉]|deg|[CF]$/gi, '').trim(); if(comma) s = s.replace(',', '.'); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return +s; }
+
+  function parseSensor(text, opt){
+    opt = opt || {};
+    var lines = String(text || '').replace(/^﻿/, '').split(/\r?\n/).filter(function(l){ return l.trim(); });
+    var res = {days: [], unit: null, rows: 0, skipped: 0, col: '', order: '', error: ''};
+    if(lines.length < 2){ res.error = 'empty'; return res; }
+    var sample = lines.slice(0, 8).join('\n'), cnt = {',': (sample.match(/,/g) || []).length, ';': (sample.match(/;/g) || []).length, '\t': (sample.match(/\t/g) || []).length};
+    var delim = cnt['\t'] >= cnt[','] && cnt['\t'] >= cnt[';'] && cnt['\t'] ? '\t' : cnt[';'] > cnt[','] / 2 && cnt[';'] ? ';' : ',';
+    var comma = delim !== ',';   // ";"- or tab-separated files from European settings write 4,5
+    var rows = lines.map(function(l){ return splitLine(l, delim); });
+    var hi = 0;   // header row: the first row whose first data-looking date is not in column 0..n (skip title lines some loggers put on top)
+    for(var r = 0; r < Math.min(rows.length, 10); r++){ if(rows[r].some(dateCell)) { hi = r - 1; break; } }
+    var head = hi >= 0 ? rows[hi] : [], data = rows.slice(hi + 1);
+    if(!data.length){ res.error = 'nodates'; return res; }
+    var dc = -1; for(var c = 0; c < data[0].length; c++) if(dateCell(data[0][c])){ dc = c; break; }
+    if(dc < 0){ res.error = 'nodates'; return res; }
+    /* temperature column: by header first, then the first numeric column that isn't humidity */
+    var tc = -1;
+    head.forEach(function(h, i){ if(tc < 0 && i !== dc && /temp|°|℃|℉|celsius|fahrenheit|\btmp\b/i.test(h) && !/dew|hum|heat ?index|vpd/i.test(h)) tc = i; });
+    if(tc < 0) for(c = 0; c < data[0].length; c++){ if(c !== dc && isFinite(num(data[0][c], comma)) && !/hum|rh|%|dew|vpd/i.test(head[c] || '')){ tc = c; break; } }
+    if(tc < 0){ res.error = 'notemp'; return res; }
+    res.col = head[tc] || ('column ' + (tc + 1));
+    var hdr = head[tc] || '';
+    var unit = /℉|°\s*F\b|\(F\)|\bF\b|_F\b|fahrenheit/i.test(hdr) ? 'F' : /℃|°\s*C\b|\(C\)|\bC\b|_C\b|celsius/i.test(hdr) ? 'C' : null;
+    /* day-month order for 01/02/2026: decided once for the whole file */
+    var order = 'ymd', a12 = false, b12 = false, anyX = false;
+    data.forEach(function(row){ var m = RE_XYY.exec(String(row[dc] || '').trim()); if(m){ anyX = true; if(+m[1] > 12) a12 = true; if(+m[2] > 12) b12 = true; } });
+    if(anyX) order = a12 && !b12 ? 'dmy' : b12 && !a12 ? 'mdy' : (opt.order === 'dmy' || opt.order === 'mdy' ? opt.order : 'ambiguous');
+    res.order = order;
+    var vals = [], by = {};
+    data.forEach(function(row){
+      var s = String(row[dc] || '').trim(), d = null, m;
+      if((m = RE_YMD.exec(s))) d = m[1] + '-' + pad(+m[2]) + '-' + pad(+m[3]);
+      else if((m = RE_XYY.exec(s)) && order !== 'ambiguous'){ var y = m[3].length === 2 ? '20' + m[3] : m[3]; d = order === 'dmy' ? y + '-' + pad(+m[2]) + '-' + pad(+m[1]) : y + '-' + pad(+m[1]) + '-' + pad(+m[2]); }
+      else if(RE_EPOCH.test(s)){ var dt = new Date(s.length === 13 ? +s : +s * 1000); d = dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate()); }
+      var v = num(row[tc], comma);
+      if(!d || !valid(d) || !isFinite(v)){ res.skipped++; return; }
+      res.rows++; vals.push(v);
+      var b = by[d] || (by[d] = {d: d, min: v, max: v, n: 0}); b.n++; if(v < b.min) b.min = v; if(v > b.max) b.max = v;
+    });
+    if(order === 'ambiguous' && !res.rows){ res.error = 'order'; return res; }
+    if(!res.rows){ res.error = 'norows'; return res; }
+    if(!unit){ var sv = vals.slice().sort(function(x, y){ return x - y; }), med = sv[Math.floor(sv.length / 2)]; unit = med > 20 ? 'F' : 'C'; res.unitGuessed = true; }
+    res.unit = unit;
+    res.days = Object.keys(by).sort().map(function(k){ var b = by[k]; return unit === 'F' ? {d: k, min: round(fToC(b.min), 2), max: round(fToC(b.max), 2), n: b.n} : {d: k, min: b.min, max: b.max, n: b.n}; });
+    return res;
+  }
+
+  /* stored or restored state: keep only what the page understands */
+  function str(v, n){ return typeof v === 'string' ? v.slice(0, n || 80) : ''; }
+  function clean(st){
+    if(!st || typeof st !== 'object' || !Array.isArray(st.torts)) return null;
+    var out = {v: 1, unit: st.unit === 'F' ? 'F' : 'C', step: +st.step > 0 && +st.step <= 50 ? +st.step : 1, example: !!st.example,
+               band: st.band && isFinite(st.band.lo) && isFinite(st.band.hi) && +st.band.lo < +st.band.hi ? {lo: +st.band.lo, hi: +st.band.hi} : {lo: BAND.lo, hi: BAND.hi},
+               torts: [], fridges: [], firstLog: valid(st.firstLog) ? st.firstLog : null};
+    (Array.isArray(st.fridges) ? st.fridges : []).slice(0, 50).forEach(function(f){
+      if(!f || typeof f !== 'object') return;
+      out.fridges.push({id: str(f.id, 30) || ('f' + out.fridges.length), name: str(f.name, 60), ex: !!f.ex,
+        temps: (Array.isArray(f.temps) ? f.temps : []).filter(function(r){ return r && valid(r.d) && (isFinite(r.min) || isFinite(r.max)); }).slice(-2000)
+          .map(function(r){ var o = {d: r.d, min: isFinite(r.min) && r.min !== null && r.min !== '' ? +r.min : null, max: isFinite(r.max) && r.max !== null && r.max !== '' ? +r.max : null}; if(r.src) o.src = str(r.src, 20); return o; })});
+    });
+    if(!out.fridges.length) out.fridges.push({id: 'f0', name: 'Fridge', ex: false, temps: []});
+    st.torts.slice(0, 200).forEach(function(t){
+      if(!t || typeof t !== 'object') return;
+      out.torts.push({id: str(t.id, 30) || ('t' + out.torts.length), name: str(t.name, 60), species: str(t.species, 60), ex: !!t.ex,
+        w0: +t.w0 > 0 && +t.w0 < 100000 ? +t.w0 : null, inDate: valid(t.inDate) ? t.inDate : null, planWeeks: +t.planWeeks > 0 && +t.planWeeks <= 30 ? Math.round(+t.planWeeks) : null,
+        fridge: str(t.fridge, 30), out: valid(t.out) ? t.out : null,
+        weighs: (Array.isArray(t.weighs) ? t.weighs : []).filter(function(w){ return w && valid(w.d) && +w.g > 0 && +w.g < 100000; }).slice(-500)
+          .map(function(w){ return {d: w.d, g: +w.g, urine: !!w.urine, note: str(w.note, 200)}; })});
+    });
+    return out;
+  }
+
+  return {MONTH: MONTH, GUIDE_PCT_MONTH: GUIDE_PCT_MONTH, TOTAL_AMBER: TOTAL_AMBER, TOTAL_RED: TOTAL_RED, BAND: BAND, COLD_RED: COLD_RED, HOT_RED: HOT_RED,
+          valid: valid, addDays: addDays, diff: diff, round: round, cToF: cToF, fToC: fToC, tolerance: tolerance, fit: fit,
+          analyze: analyze, tempState: tempState, tempSummary: tempSummary, parseSensor: parseSensor, clean: clean};
+})();
+/*CORE-END*/
+</script>
+<script>
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+var SITE = 'https://samsbench.com/hibernation-log/';
+var APP_KEY = 'hibernation-log';
+var VERIFY_URL = 'https://app-bizz-api.whop.site/api/verify';
+var CHECKOUT_HOME = 'https://whop.com/checkout/ch_eDQrPvocYyxuYU4/';
+var CHECKOUT_PLAN = 'https://whop.com/checkout/plan_zBPXbnifYrSok';
+var PRICE = '$9';
+/* gift codes are checked by app-bizz-api (FACTORY 4): only their fingerprints, and only on the server (gift_hashes.json) */
+var GIFT_OK = {};
+function giftAsk(h){ return fetch(VERIFY_URL, {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({app:APP_KEY, gift:h})}).then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function(j){ if(!j || !j.ok) throw new Error('bad reply'); GIFT_OK[h] = !!j.valid; return GIFT_OK[h]; }); }
+var GIFT_LEGACY = [];   // build.py leaves this empty
+var KEY = 'hls.v1', PROKEY = 'hls.pro', FREE_TORTS = 1, FREE_FRIDGES = 1;
+
+/* ---------- measurement (GoatCounter); ?via= follows the visitor down the funnel (Family Formals / Show Season pattern) ---------- */
+var GC_CODE = 'hibernationlog';
+/* Letters: each recipient has their own code hl + 3 characters (hlk7q) and passes on hlk7q-s (the share button). Bulk lists: hlb + 4 digits.
+   Landing event keeps the personal code (via-hlk7q / via-hlk7q-s); funnel events carry the group (.hlmail / .hlshare / .hlbmail / .hlbshare). */
+var VIA_EV = '', OWN_RE = /^(hlb\d{4}|hl[a-z0-9]{3})(-s)?$/;
+function viaGroup(v){ var m = OWN_RE.exec(v); return m ? (/^hlb\d{4}$/.test(m[1]) ? 'hlb' : 'hl') + (m[2] ? 'share' : 'mail') : v; }
+function ownCodes(){ try{ var a = JSON.parse(localStorage.getItem('hls.vias') || '[]'); return Array.isArray(a) ? a.filter(function(x){ var m = OWN_RE.exec(x); return m && !m[2]; }) : []; }catch(e){ return []; } }
+var SRC = (function(){ try{
+  var q = new URLSearchParams(location.search), v = (q.get('via') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20) || (q.get('a') ? 'aff' : '');
+  VIA_EV = v;
+  var m = OWN_RE.exec(v), seen = ownCodes();
+  try{ if(m && !m[2] && seen.indexOf(v) < 0){ seen.push(v); localStorage.setItem('hls.vias', JSON.stringify(seen.slice(-20))); } }catch(e){}
+  if(m && m[2] && seen.indexOf(m[1]) >= 0){ VIA_EV = ''; v = m[1]; }   // own share link: still their own visit
+  if(v){ sessionStorage.setItem('hls.src', v); return viaGroup(v); }
+  return viaGroup(sessionStorage.getItem('hls.src') || '');
+}catch(e){ return ''; } })();
+/* a letter-link visit counts once a person is there (click, key, scroll, touch, or 8 s with the page in front): mail scanners don't count */
+function fireVia(){
+  if(SELFTEST){ track('via-' + VIA_EV); return; }
+  var shareOnce = /-s$/.test(VIA_EV), done = false, shown = 0, tick = null;
+  if(shareOnce){ try{ var sv = JSON.parse(localStorage.getItem('hls.sv') || '[]'); if(Array.isArray(sv) && sv.indexOf(VIA_EV) >= 0) return; }catch(e){} }
+  function go(){
+    if(done) return; done = true; clearInterval(tick);
+    ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function(t){ window.removeEventListener(t, go, true); });
+    if(shareOnce){ try{ var a = JSON.parse(localStorage.getItem('hls.sv') || '[]'); if(!Array.isArray(a)) a = []; a.push(VIA_EV); localStorage.setItem('hls.sv', JSON.stringify(a.slice(-20))); }catch(e){} }
+    track('via-' + VIA_EV);
+  }
+  ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function(t){ window.addEventListener(t, go, {capture: true, passive: true}); });
+  tick = setInterval(function(){ if(document.visibilityState === 'visible' && ++shown >= 8) go(); }, 1000);
+}
+function shareLink(){ var own = ownCodes(); return SITE + '?via=' + (own.length ? own[own.length - 1] + '-s' : 'share'); }
+/* funnel: open (pageview) -> tool-start -> tort-added -> weigh-added -> return-log (logged again on a later day) ; pro-view -> buy-click */
+var FUNNEL_EV = {'tool-start':1, 'tort-added':1, 'weigh-added':1, 'temp-added':1, 'return-log':1, 'weigh-3':1, 'flag-amber':1, 'flag-red':1,
+                 'vet-sheet':1, 'logger-import':1, 'pro-view':1, 'pro-limit':1, 'buy-click':1, 'bought-return':1, 'pro-unlocked':1, 'pro-gift':1, 'share-copy':1};
+var ALL_EVENTS = ['tool-start','tort-added','weigh-added','temp-added','return-log','weigh-3','flag-amber','flag-red','vet-sheet','logger-import','pro-view','pro-limit','buy-click','bought-return','pro-unlocked','pro-gift','share-copy','pro-notfound','code-miss','backup','restore','example-cleared','unit-f','import-fail'];
+var ONCE = {}, QUEUE = [], SENDING = false, GC_READY = 0, WAITS = 0, HUSH = false;
+var SELFTEST = SRC.indexOf('selftest') === 0;
+try{ if(new URLSearchParams(location.search).has('skipgc') || localStorage.getItem('skipgc')) GC_CODE = ''; }catch(e){}
+/* one hit every 700 ms, first one 1.5 s after count.js loads (GoatCounter drops more than ~4/s per visitor). Self-tests send only "<event>.selftest*". */
+function track(name){
+  try{
+    if(!GC_CODE || HUSH) return;
+    if(SELFTEST){ QUEUE.push(name.indexOf('via-') === 0 ? name : name + '.' + SRC); drain(); return; }
+    if(SRC && FUNNEL_EV[name]) QUEUE.push(name + '.' + SRC);
+    QUEUE.push(name); drain();
+  }catch(e){}
+}
+function drain(){
+  if(SENDING || !QUEUE.length) return;
+  if(!(window.goatcounter && window.goatcounter.count)){ if(++WAITS > 75){ QUEUE.length = 0; return; } SENDING = true; setTimeout(function(){ SENDING = false; drain(); }, 400); return; }
+  if(!GC_READY) GC_READY = Date.now();
+  if(Date.now() - GC_READY < 1500){ SENDING = true; setTimeout(function(){ SENDING = false; drain(); }, 1500 - (Date.now() - GC_READY)); return; }
+  var n = QUEUE.shift(); SENDING = true;
+  try{ window.goatcounter.count({path: n, title: n, event: true}); }catch(e){}
+  setTimeout(function(){ SENDING = false; drain(); }, 700);
+}
+function trackOnce(name){ if(ONCE[name]) return; ONCE[name] = 1; track(name); }
+
+/* ---------- small helpers ---------- */
+function pad(n){ return (n < 10 ? '0' : '') + n; }
+function todayISO(){ var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+var TODAY = todayISO();
+function dt(s){ return new Date(s + 'T00:00:00Z'); }
+function fmt(s, withYear){ if(!HL.valid(s)) return ''; var o = {month:'short', day:'numeric', timeZone:'UTC'}; if(withYear || s.slice(0, 4) !== TODAY.slice(0, 4)) o.year = 'numeric'; return dt(s).toLocaleDateString('en-US', o); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function g(v){ v = HL.round(+v, 1); return (Math.round(v) === v ? v.toLocaleString('en-US') : v.toLocaleString('en-US', {minimumFractionDigits:1, maximumFractionDigits:1})) + ' g'; }
+function pct(v, p){ return HL.round(v, p == null ? 1 : p).toLocaleString('en-US', {minimumFractionDigits: p == null ? 1 : p, maximumFractionDigits: p == null ? 1 : p}) + '%'; }
+function days(n){ return n === 1 ? '1 day' : n + ' days'; }
+function lsGet(k, d){ try{ var t = localStorage.getItem(k); return t ? JSON.parse(t) : d; }catch(e){ return d; } }
+function lsSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
+var seq = 0; function uid(p){ return p + Date.now().toString(36) + (seq++).toString(36); }
+var toastT = null;
+function say(t){ var el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(function(){ el.style.display = 'none'; }, 3600); }
+
+/* temperatures are stored in °C; shown and typed in the chosen unit */
+function tShow(c, p){ if(c === null || c === undefined || !isFinite(c)) return '–'; var v = S.unit === 'F' ? HL.cToF(+c) : +c; return HL.round(v, p == null ? 1 : p).toLocaleString('en-US') + '°' + S.unit; }
+function tIn(v){ if(v === '' || v === null || !isFinite(v)) return null; return S.unit === 'F' ? HL.round(HL.fToC(+v), 2) : +v; }
+function tOut(c){ return c === null || !isFinite(c) ? '' : HL.round(S.unit === 'F' ? HL.cToF(+c) : +c, 1); }
+
+/* ---------- state ---------- */
+var S = null, PRO = lsGet(PROKEY, null), SAVE_OK = true;
+if(PRO && (typeof PRO !== 'object' || (PRO.email && typeof PRO.email !== 'string') || (PRO.gift && typeof PRO.gift !== 'string'))) PRO = null;
+function isPro(){ return !!(PRO && (PRO.email || PRO.gift)); }
+function example(){
+  var inD = HL.addDays(TODAY, -36), w0 = 712, ws = [], temps = [];
+  [7, 14, 21, 28, 35].forEach(function(d, i){ ws.push({d: HL.addDays(inD, d), g: [710, 708, 706, 703, 703][i], urine: false, note: i === 3 ? 'Fridge warm on the 24th' : ''}); });
+  for(var i = 0; i <= 36; i++){
+    var lo = 4.2 + ((i * 7) % 5) / 10, hi = lo + 0.9 + ((i * 3) % 4) / 10;
+    if(i === 24){ hi = 7.8; } if(i === 25){ hi = 6.9; }
+    temps.push({d: HL.addDays(inD, i), min: HL.round(lo, 1), max: HL.round(hi, 1)});
+  }
+  return {v:1, unit:'C', step:1, example:true, band:{lo:HL.BAND.lo, hi:HL.BAND.hi}, firstLog:null,
+          fridges:[{id:'fx', name:'Garage fridge', ex:true, temps:temps}],
+          torts:[{id:'tx', name:'Pebble', species:"Hermann's", ex:true, w0:w0, inDate:inD, planWeeks:10, fridge:'fx', weighs:ws}]};
+}
+S = HL.clean(lsGet(KEY, null)) || example();
+function save(){ var ok = lsSet(KEY, S); if(ok !== SAVE_OK){ SAVE_OK = ok; $('noSave').classList.toggle('hide', ok); } }
+function mineT(){ return S.torts.filter(function(t){ return !t.ex; }); }
+function mineF(){ return S.fridges.filter(function(f){ return !f.ex; }); }
+function findT(id){ for(var i = 0; i < S.torts.length; i++) if(S.torts[i].id === id) return S.torts[i]; return null; }
+function findF(id){ for(var i = 0; i < S.fridges.length; i++) if(S.fridges[i].id === id) return S.fridges[i]; return null; }
+function fridgeOf(t){ return findF(t.fridge) || S.fridges[0]; }
+function clearExample(){
+  if(!S.example && !S.torts.some(function(t){ return t.ex; })) return false;
+  S.torts = mineT(); S.fridges = mineF(); S.example = false;
+  if(!S.fridges.length) S.fridges.push({id: uid('f'), name: 'Fridge', ex: false, temps: []});
+  S.torts.forEach(function(t){ if(!findF(t.fridge)) t.fridge = S.fridges[0].id; });
+  save(); return true;
+}
+function started(){ trackOnce('tool-start'); }
+/* return-log: a weigh-in or reading typed on a later calendar day than the first one = the log is in real use */
+function logged(){
+  if(!S.firstLog){ S.firstLog = TODAY; }
+  else if(S.firstLog < TODAY) trackOnce('return-log');
+}
+
+/* ---------- words ---------- */
+function nm(t){ return esc((t.name || '').trim() || 'Your tortoise'); }
+function verdictHTML(t, a){
+  var n = nm(t), L = a.last, out = [];
+  if(a.state === 'setup') return '<div class="verdict s-none"><p>Add the weight it went into the fridge at, and the date, to start the log.</p></div>';
+  if(!L) return '<div class="verdict s-none"><p>Into the fridge on ' + fmt(t.inDate, true) + ' at ' + g(t.w0) + '. Add the first weigh-in below. Most keepers weigh once a week.</p></div>';
+  var lost = L.lossG > 0 ? 'lost ' + g(L.lossG) + ' (' + pct(L.lossPct) + ')' : L.lossG < 0 ? 'gained ' + g(-L.lossG) : 'lost nothing';
+  var line = 'The 1%-a-month line allows ' + g(L.allowedG) + ' by ' + fmt(L.d) + ' (' + days(L.days) + ' in).';
+  var why = a.why, cls = 's-' + a.state;
+  if(why === 'urine'){ var rd = a.redAt || L.d; out.push('<b>Passed urine on ' + fmt(rd) + '.</b> BVNA guidance: a tortoise that urinates in hibernation should be woken. Ring your vet.'); }
+  else if(why === 'total10') out.push('<b>' + n + ' has lost ' + pct(L.lossPct) + ', past the 10% limit.</b> BVNA guidance: no tortoise should lose more than 8–10% in hibernation. Wake it and ring your vet.');
+  else if(why === 'total8') out.push('<b>' + n + ' has lost ' + pct(L.lossPct) + ' in total.</b> BVNA: no more than 8–10% over the whole hibernation. Time to talk to your vet about waking it.');
+  else if(why === 'gain') out.push('<b>Heavier than when it went in (+' + g(-L.lossG) + ').</b> A sleeping tortoise shouldn\'t gain weight. Check the scale reads zero empty, then weigh again.');
+  else if(why === 'pace') out.push('<b>Faster than 1% a month.</b> ' + n + ' has ' + lost + '. ' + line + ' That is ' + g(L.over) + ' over, more than your scale\'s ±' + g(a.tol / 2) + ' can explain. Check the fridge readings, and ring your vet if the next weigh-in is still over.');
+  else if(why === 'scale') out.push('<b>On the line.</b> ' + n + ' has ' + lost + '. ' + line + ' It is ' + g(L.over) + ' over, inside what your scale can tell apart (±' + g(a.tol / 2) + '). Weigh again next week.');
+  else out.push('<b>On track.</b> ' + n + ' has ' + lost + '. ' + line);
+  if(a.projWarn && a.state !== 'red'){
+    var lim = a.projWarn === 'ten' ? '10%' : '8%', when = a.projWarn === 'ten' ? a.proj10 : a.proj8;
+    out.push('At this pace (' + pct(a.pace) + ' a month) it would reach ' + lim + ' around <b>' + fmt(when) + '</b>, before the planned wake date of ' + fmt(a.wake) + '.');
+    if(cls === 's-ok') cls = 's-amber';
+  }
+  return '<div class="verdict ' + cls + '">' + out.map(function(x){ return '<p>' + x + '</p>'; }).join('') + '</div>';
+}
+var CHIP = {ok:'On track', amber:'Watch', check:'Check scale', red:'Wake / call vet', none:'No weigh-ins yet', setup:'Needs start weight'};
+function chipFor(a){ var s = a.state; if(s === 'ok' && a.projWarn) s = 'amber'; return '<span class="chip s-' + s + '">' + (s === 'amber' && a.state === 'ok' ? 'Pace too fast' : CHIP[s]) + '</span>'; }
+
+/* ---------- chart: weight against the 1%-a-month line, the 8% and 10% floors and the wake date ---------- */
+function chartSVG(t, a){
+  if(a.state === 'setup') return '';
+  var narrow = (window.innerWidth || 800) < 600, W = narrow ? 360 : 640, H = narrow ? 230 : 240, L = narrow ? 36 : 52, R = 8, T = 14, B = 30, w0 = t.w0, tol = a.tol;
+  var endD = Math.max(a.wake ? HL.diff(t.inDate, a.wake) : 0, a.span || 0, 28) + 3;
+  var lowG = Math.min(w0 * 0.88, a.rows.reduce(function(m, r){ return Math.min(m, r.g); }, w0) - tol), hiG = Math.max(w0 + Math.max(tol, w0 * 0.01), a.rows.reduce(function(m, r){ return Math.max(m, r.g); }, 0) + tol);
+  function X(d){ return L + (W - L - R) * d / endD; }
+  function Y(v){ return T + (H - T - B) * (hiG - v) / (hiG - lowG); }
+  var s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Weight since going into the fridge, against the 1% a month line">';
+  /* fine zone: from start weight down to the 1%-a-month line, widened by the scale tolerance */
+  var guide = function(d){ return w0 * (1 - 0.01 * d / HL.MONTH); };
+  s += '<path d="M' + X(0) + ' ' + Y(w0 + tol) + ' L' + X(endD) + ' ' + Y(w0 + tol) + ' L' + X(endD) + ' ' + Y(guide(endD) - tol) + ' L' + X(0) + ' ' + Y(w0 - tol) + 'Z" fill="#dcf0e4"/>';
+  s += '<line x1="' + X(0) + '" y1="' + Y(w0) + '" x2="' + X(endD) + '" y2="' + Y(guide(endD)) + '" stroke="#1c6646" stroke-width="1.5" stroke-dasharray="5 4"/>';
+  s += '<text x="' + (X(endD) - 4) + '" y="' + (Y(guide(endD)) - 6) + '" text-anchor="end">1% a month</text>';
+  [[8, '#7d5300'], [10, '#a8231b']].forEach(function(p){ var y = Y(w0 * (1 - p[0] / 100)); if(y < H - B){ s += '<line x1="' + L + '" y1="' + y + '" x2="' + (W - R) + '" y2="' + y + '" stroke="' + p[1] + '" stroke-width="1.2"/><text x="' + (L + 4) + '" y="' + (y - 4) + '" fill="' + p[1] + '">' + p[0] + '% lost (' + g(w0 * (1 - p[0] / 100)) + ')</text>'; } });
+  if(a.wake){ var xw = X(HL.diff(t.inDate, a.wake)); s += '<line x1="' + xw + '" y1="' + T + '" x2="' + xw + '" y2="' + (H - B) + '" stroke="#1f5f86" stroke-width="1.5"/><text x="' + (xw - 4) + '" y="' + (T + 10) + '" text-anchor="end" fill="#1f5f86">wake ' + fmt(a.wake) + '</text>'; }
+  if(a.slope !== undefined && a.slope < 0){ var lr = a.rows[a.rows.length - 1]; var x2 = endD, y2 = lr.g + a.slope * (x2 - lr.days); s += '<line x1="' + X(lr.days) + '" y1="' + Y(lr.g) + '" x2="' + X(x2) + '" y2="' + Y(y2) + '" stroke="#10201d" stroke-width="1" stroke-dasharray="2 4"/>'; }
+  /* axes */
+  s += '<line x1="' + L + '" y1="' + (H - B) + '" x2="' + (W - R) + '" y2="' + (H - B) + '" stroke="#10201d"/>';
+  for(var wk = 0; wk * 7 <= endD; wk += (endD > 100 ? 4 : 2)){ var xx = X(wk * 7); s += '<text x="' + xx + '" y="' + (H - B + 16) + '" text-anchor="middle">' + (wk === 0 ? 'in' : 'wk ' + wk) + '</text>'; }
+  s += '<text x="' + (L - 6) + '" y="' + (Y(w0) + 4) + '" text-anchor="end">' + HL.round(w0, 0) + '</text>';
+  var pts = [[0, w0]].concat(a.rows.map(function(r){ return [r.days, r.g]; }));
+  s += '<polyline fill="none" stroke="#10201d" stroke-width="2.2" points="' + pts.map(function(p){ return X(p[0]) + ',' + Y(p[1]); }).join(' ') + '"/>';
+  var col = {ok:'#1c6646', amber:'#7d5300', check:'#7d5300', red:'#a8231b'};
+  s += '<circle cx="' + X(0) + '" cy="' + Y(w0) + '" r="4.5" fill="#10201d"/>';
+  a.rows.forEach(function(r){ s += '<circle cx="' + X(r.days) + '" cy="' + Y(r.g) + '" r="5" fill="' + (col[r.state] || '#10201d') + '" stroke="#fbfdfc" stroke-width="1.5"><title>' + fmt(r.d) + ': ' + g(r.g) + '</title></circle>'; });
+  return s + '</svg>';
+}
+
+/* ---------- fridge strip: each day a bar from its low to its high, on the band ---------- */
+function stripSVG(f){
+  var rows = f.temps.slice().sort(function(a, b){ return a.d < b.d ? -1 : 1; }).slice(-21);
+  if(!rows.length) return '';
+  var W = 310, H = 150, L = 34, R = 6, T = 8, B = 22, lo = -2, hi = 13;
+  function Y(c){ c = Math.max(lo, Math.min(hi, c)); return T + (H - T - B) * (hi - c) / (hi - lo); }
+  var bw = (W - L - R) / Math.max(rows.length, 7);
+  var s = '<svg class="strip" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Fridge lows and highs, last ' + rows.length + ' days">';
+  s += '<rect x="' + L + '" y="' + Y(S.band.hi) + '" width="' + (W - L - R) + '" height="' + (Y(S.band.lo) - Y(S.band.hi)) + '" fill="#dcf0e4"/>';
+  s += '<rect x="' + L + '" y="' + Y(hi) + '" width="' + (W - L - R) + '" height="' + (Y(HL.HOT_RED) - Y(hi)) + '" fill="#fbe4e1"/>';
+  s += '<rect x="' + L + '" y="' + Y(HL.COLD_RED) + '" width="' + (W - L - R) + '" height="' + (Y(lo) - Y(HL.COLD_RED)) + '" fill="#fbe4e1"/>';
+  [HL.COLD_RED, S.band.lo, S.band.hi, HL.HOT_RED].forEach(function(c){ s += '<text x="' + (L - 4) + '" y="' + (Y(c) + 4) + '" text-anchor="end">' + HL.round(S.unit === 'F' ? HL.cToF(c) : c, 0) + '°</text>'; });
+  var col = {ok:'#1c6646', amber:'#7d5300', red:'#a8231b'};
+  rows.forEach(function(r, i){
+    var st = HL.tempState(r.min, r.max, S.band); if(st.state === 'none') return;
+    var x = L + i * bw + bw * 0.2, y1 = Y(st.hi), y2 = Y(st.lo);
+    s += '<rect x="' + x + '" y="' + y1 + '" width="' + Math.max(3, bw * 0.6) + '" height="' + Math.max(3, y2 - y1) + '" rx="2" fill="' + col[st.state] + '"><title>' + fmt(r.d) + ': ' + tShow(st.lo) + ' to ' + tShow(st.hi) + '</title></rect>';
+  });
+  s += '<text x="' + L + '" y="' + (H - 6) + '">' + fmt(rows[0].d) + '</text><text x="' + (W - R) + '" y="' + (H - 6) + '" text-anchor="end">' + fmt(rows[rows.length - 1].d) + '</text>';
+  return s + '</svg>';
+}
+var TWHY = {freeze:'Near freezing. Below 0°C can blind a tortoise (BVNA). Move the fridge somewhere warmer or turn the dial up today.',
+            hot:'Over 10°C. A warm tortoise burns weight and builds toxins (BVNA). Turn the dial down and check again tonight.',
+            cold:'A little colder than the band. Nudge the dial and check tomorrow.', warm:'A little warmer than the band. Nudge the dial and check tomorrow.', band:'Inside the band.'};
+
+/* ---------- render ---------- */
+function tortHTML(t){
+  var a = HL.analyze(t, {step: S.step, today: TODAY}), f = fridgeOf(t), n = nm(t);
+  var h = '<article class="card' + (t.ex ? ' ex' : '') + '" id="t-' + esc(t.id) + '">';
+  h += '<div class="thead"><div><h2>' + n + '</h2><div class="who">' + esc(t.species || '') + (t.species ? ' · ' : '') + (S.fridges.length > 1 ? esc(f.name || 'Fridge') + ' · ' : '') + (t.inDate ? 'in ' + fmt(t.inDate, true) : '') + '</div></div>';
+  h += '<div class="row">' + chipFor(a) + '<button class="btn small ghost" data-edit="' + esc(t.id) + '">Edit</button></div></div>';
+  if(a.state !== 'setup'){
+    var L = a.last;
+    h += '<div class="nums">';
+    h += '<div><b>' + (L ? pct(Math.max(0, L.lossPct)) : '0%') + '</b><span>lost since ' + fmt(t.inDate) + (L ? ' (' + g(Math.max(0, L.lossG)) + ')' : '') + '</span></div>';
+    h += '<div><b>' + (a.pace !== null ? pct(a.pace) : '–') + '</b><span>' + (a.pace !== null ? 'a month, from all weigh-ins' : 'monthly pace shows after 2 weigh-ins, 14+ days') + '</span></div>';
+    h += '<div><b>' + (a.week ? 'Wk ' + a.week : '–') + (a.weeks ? ' / ' + a.weeks : '') + '</b><span>' + (a.wake ? 'wake ' + fmt(a.wake) : 'set planned weeks in Edit') + '</span></div>';
+    h += '</div>';
+  }
+  h += verdictHTML(t, a);
+  h += chartSVG(t, a);
+  if(a.state !== 'setup'){
+    h += '<form class="addw" data-weigh="' + esc(t.id) + '">';
+    h += '<div><label class="f" for="wd-' + esc(t.id) + '">Weighed on</label><input type="date" id="wd-' + esc(t.id) + '" name="d" value="' + TODAY + '" max="' + TODAY + '"></div>';
+    h += '<div><label class="f" for="wg-' + esc(t.id) + '">Grams</label><input type="number" id="wg-' + esc(t.id) + '" name="g" min="1" step="0.1" inputmode="decimal" placeholder="' + (L ? HL.round(L.g, 0) : HL.round(t.w0, 0)) + '"></div>';
+    h += '<label class="ck"><input type="checkbox" name="urine"> Passed urine since last check</label>';
+    h += '<button class="btn" type="submit">Add weigh-in</button></form>';
+  }
+  if(a.rows.length){
+    h += '<details' + (a.rows.length <= 6 ? ' open' : '') + '><summary>' + a.rows.length + ' weigh-in' + (a.rows.length === 1 ? '' : 's') + '</summary><div class="tw"><table><thead><tr><th>Date</th><th class="n">Grams</th><th class="n">Lost</th><th class="n">1% line</th><th></th><th></th></tr></thead><tbody>';
+    h += '<tr><td>' + fmt(t.inDate) + ' (in)</td><td class="n">' + g(t.w0) + '</td><td class="n">–</td><td class="n">–</td><td></td><td></td></tr>';
+    a.rows.forEach(function(r){
+      var tag = r.urine ? 'urine' : r.state === 'ok' ? '' : r.why === 'pace' ? 'fast' : r.why === 'gain' ? 'gain?' : r.why === 'total8' ? '≥8%' : r.why === 'total10' ? '≥10%' : '';
+      h += '<tr><td>' + fmt(r.d) + '</td><td class="n">' + g(r.g) + '</td><td class="n">' + pct(r.lossPct) + '</td><td class="n">' + g(r.allowedG) + '</td><td>' + (tag ? '<span class="chip s-' + r.state + '">' + tag + '</span>' : '') + '</td><td><button class="x" title="Delete this weigh-in" aria-label="Delete weigh-in of ' + fmt(r.d) + '" data-delw="' + esc(t.id) + '|' + r.d + '|' + r.g + '">×</button></td></tr>';
+    });
+    h += '</tbody></table></div></details>';
+  }
+  if(a.state !== 'setup') h += '<div class="row" style="margin-top:12px"><button class="btn small ghost" data-sheet="' + esc(t.id) + '">Print a sheet for the vet</button></div>';
+  return h + '</article>';
+}
+function fridgeHTML(f){
+  var rows = f.temps.slice().sort(function(a, b){ return a.d < b.d ? -1 : 1; }), last = rows[rows.length - 1];
+  var st = last ? HL.tempState(last.min, last.max, S.band) : {state:'none'};
+  var wk = HL.tempSummary(f.temps, S.band, HL.addDays(TODAY, -6), TODAY);
+  var h = '<div class="card' + (f.ex ? ' ex' : '') + '"><div class="thead"><h3>' + esc(f.name || 'Fridge') + '</h3>' + (S.fridges.length > 1 || isPro() ? '<button class="btn small ghost" data-fren="' + esc(f.id) + '">Rename</button>' : '') + '</div>';
+  if(last){
+    h += '<div class="verdict s-' + st.state + '"><p><b>' + fmt(last.d) + ': ' + tShow(st.lo) + (st.hi !== st.lo ? ' to ' + tShow(st.hi) : '') + '.</b> ' + TWHY[st.why] + '</p>' + (wk.days ? '<p>Last 7 days: ' + wk.ok + ' of ' + wk.days + ' logged days inside ' + tShow(S.band.lo, 0) + '–' + tShow(S.band.hi, 0) + '.</p>' : '') + '</div>';
+    h += stripSVG(f);
+  } else h += '<p style="margin:8px 0">Log the fridge once a day: the lowest and highest your thermometer saw (a min/max thermometer, or one reading if that\'s what you have).</p>';
+  h += '<form class="addt" data-temp="' + esc(f.id) + '"><div><label class="f" for="td-' + esc(f.id) + '">Day</label><input type="date" id="td-' + esc(f.id) + '" name="d" value="' + TODAY + '" max="' + TODAY + '"></div>';
+  h += '<div><label class="f" for="tl-' + esc(f.id) + '">Low °' + S.unit + '</label><input type="number" id="tl-' + esc(f.id) + '" name="min" step="0.1" inputmode="decimal"></div>';
+  h += '<div><label class="f" for="th-' + esc(f.id) + '">High °' + S.unit + '</label><input type="number" id="th-' + esc(f.id) + '" name="max" step="0.1" inputmode="decimal"></div>';
+  h += '<button class="btn" type="submit">Add reading</button></form>';
+  h += '<div class="row" style="margin-top:8px"><button class="btn small ghost" data-import="' + esc(f.id) + '">Read a thermometer file</button></div>';
+  if(rows.length){
+    h += '<details><summary>' + rows.length + ' day' + (rows.length === 1 ? '' : 's') + ' logged</summary><table><thead><tr><th>Day</th><th class="n">Low</th><th class="n">High</th><th></th></tr></thead><tbody>';
+    rows.slice().reverse().slice(0, 60).forEach(function(r){ var x = HL.tempState(r.min, r.max, S.band); h += '<tr><td>' + fmt(r.d) + '</td><td class="n">' + tShow(r.min) + '</td><td class="n">' + tShow(r.max) + '</td><td><button class="x" title="Delete" aria-label="Delete reading of ' + fmt(r.d) + '" data-delt="' + esc(f.id) + '|' + r.d + '">×</button>' + (x.state !== 'ok' ? ' <span class="chip s-' + x.state + '">' + x.why + '</span>' : '') + '</td></tr>'; });
+    h += '</tbody></table></details>';
+  }
+  return h + '</div>';
+}
+function renderAll(){
+  $('exBar').classList.toggle('hide', !S.example);
+  $('torts').innerHTML = S.torts.length ? S.torts.map(tortHTML).join('') : '<div class="card"><h2>No tortoise yet</h2><p>Add the tortoise you are hibernating: its weight going into the fridge and the date.</p><button class="btn" data-addt="1">Add my tortoise</button></div>';
+  $('fridges').innerHTML = S.fridges.map(fridgeHTML).join('');
+  $('uC').setAttribute('aria-pressed', S.unit === 'C'); $('uF').setAttribute('aria-pressed', S.unit === 'F');
+  $('step').value = S.step; $('bandLo').value = tOut(S.band.lo); $('bandHi').value = tOut(S.band.hi);
+  renderPro();
+}
+function renderPro(){
+  [].forEach.call(document.querySelectorAll('.pp,#priceTag'), function(e){ e.textContent = PRICE; });
+  var href = CHECKOUT_HOME;
+  try{ var a = new URLSearchParams(location.search).get('a') || ''; if(!/^[A-Za-z0-9_-]{1,40}$/.test(a)) a = '';
+    if(a) lsSet('hls.aff', {a: a, t: Date.now()}); else { var s = lsGet('hls.aff', null); if(s && s.a && Date.now() - s.t < 60 * 864e5) a = String(s.a).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40); }
+    if(a) href = CHECKOUT_PLAN + '?a=' + encodeURIComponent(a); }catch(e){}
+  $('btnBuy').href = href;
+  $('proBuy').classList.toggle('hide', isPro());
+  if(isPro()) $('proState').innerHTML = '<p class="ok">Pro is on in this browser' + (PRO.email ? ' (' + esc(PRO.email) + ')' : '') + '. Add as many tortoises and fridges as you need.</p>';
+  else $('proState').innerHTML = /[?&]bought=1/.test(location.search) ? '<p class="ok">Thanks for buying! Enter the email you paid with to unlock.</p>' : '';
+}
+function proGate(why){ track('pro-limit'); say(why + ' is part of Pro (' + PRICE + ' once).'); $('proSec').scrollIntoView({behavior:'smooth'}); }
+
+/* ---------- tortoise dialog ---------- */
+var editing = null;
+function openEd(id){
+  var t = id ? findT(id) : null;
+  if(!t && !isPro() && mineT().length >= FREE_TORTS){ proGate('A second tortoise'); return; }
+  editing = id || null;
+  $('edTitle').textContent = t ? 'Edit ' + ((t.name || '').trim() || 'tortoise') : 'Your tortoise';
+  $('fName').value = t ? t.name : ''; $('fSpecies').value = t ? t.species : '';
+  $('fW0').value = t && t.w0 ? t.w0 : ''; $('fIn').value = t && t.inDate ? t.inDate : TODAY; $('fIn').max = TODAY;
+  $('fWeeks').value = t && t.planWeeks ? t.planWeeks : '';
+  var fs = S.example ? S.fridges : mineF().length ? mineF() : S.fridges;
+  $('fFridge').innerHTML = fs.map(function(f){ return '<option value="' + esc(f.id) + '">' + esc(f.name || 'Fridge') + '</option>'; }).join('') + (isPro() ? '<option value="+new">+ another fridge</option>' : '');
+  $('fFridge').value = t && findF(t.fridge) ? t.fridge : fs[0].id;
+  $('btnDel').classList.toggle('hide', !t); $('edMsg').textContent = '';
+  var dlg = $('ed'); if(dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+  setTimeout(function(){ $('fName').focus(); }, 30);
+}
+function closeEd(){ var dlg = $('ed'); if(dlg.close) try{ dlg.close(); }catch(e){} dlg.removeAttribute('open'); editing = null; }
+function saveEd(e){
+  e.preventDefault();
+  var name = $('fName').value.trim(), w0 = +$('fW0').value, inD = $('fIn').value, wk = $('fWeeks').value === '' ? null : Math.round(+$('fWeeks').value);
+  if(!name){ $('edMsg').textContent = 'Give it a name.'; return; }
+  if(!(w0 > 0 && w0 < 100000)){ $('edMsg').textContent = 'Type the weight in grams, e.g. 712.'; return; }
+  if(!HL.valid(inD)){ $('edMsg').textContent = 'Pick the date it went into the fridge.'; return; }
+  if(inD > TODAY){ $('edMsg').textContent = 'That date is in the future.'; return; }
+  if(wk !== null && !(wk >= 1 && wk <= 30)){ $('edMsg').textContent = 'Planned weeks: a number from 1 to 30, or leave it empty.'; return; }
+  var t = editing ? findT(editing) : null, wasEx = S.example;
+  if(!t && wasEx){ clearExample(); track('example-cleared'); }
+  var fr = $('fFridge').value;
+  if(fr === '+new'){ var nf = {id: uid('f'), name: 'Fridge ' + (S.fridges.length + 1), ex: false, temps: []}; S.fridges.push(nf); fr = nf.id; }
+  if(!findF(fr)) fr = S.fridges[0].id;
+  if(t && t.ex){ clearExample(); t = null; }   // editing the example makes it the visitor's own tortoise, without the example's weigh-ins
+  if(!t){ t = {id: uid('t'), ex: false, weighs: []}; S.torts.push(t); track('tort-added'); }
+  t.name = name.slice(0, 60); t.species = $('fSpecies').value.trim().slice(0, 60); t.w0 = w0; t.inDate = inD; t.planWeeks = wk; t.fridge = fr;
+  started(); save(); closeEd(); renderAll();
+  var el = $('t-' + t.id); if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+}
+function delEd(){
+  var t = editing && findT(editing); if(!t) return closeEd();
+  if(t.weighs.length && !confirm('Delete ' + ((t.name || '').trim() || 'this tortoise') + ' and its ' + t.weighs.length + ' weigh-ins?')) return;
+  S.torts = S.torts.filter(function(x){ return x !== t; }); save(); closeEd(); renderAll();
+}
+
+/* ---------- logging ---------- */
+function addWeigh(form){
+  var t = findT(form.getAttribute('data-weigh')); if(!t) return;
+  var d = form.d.value, gg = +form.g.value, ur = form.urine.checked;
+  if(!HL.valid(d)){ say('Pick the date you weighed.'); return; }
+  if(d > TODAY){ say('That date is in the future.'); return; }
+  if(d < t.inDate){ say('That is before it went into the fridge (' + fmt(t.inDate) + '). Change the start date in Edit if that was wrong.'); return; }
+  if(!(gg > 0 && gg < 100000)){ say('Type the weight in grams.'); form.g.focus(); return; }
+  if(t.w0 && Math.abs(gg - t.w0) / t.w0 > 0.3 && !confirm(g(gg) + ' is far from the ' + g(t.w0) + ' it went in at. Keep it?')) return;
+  if(t.ex){ say('This is the example tortoise. Press "Start with my tortoise" to log your own.'); return; }
+  t.weighs = t.weighs.filter(function(w){ return w.d !== d; }); t.weighs.push({d: d, g: gg, urine: ur, note: ''});
+  started(); logged(); save();
+  track('weigh-added');
+  var a = HL.analyze(t, {step: S.step, today: TODAY});
+  if(a.rows.length >= 3) trackOnce('weigh-3');
+  if(a.state === 'red') trackOnce('flag-red'); else if(a.state === 'amber' || a.projWarn) trackOnce('flag-amber');
+  renderAll();
+  var el = $('t-' + t.id); if(el){ var v = el.querySelector('.verdict'); if(v) v.scrollIntoView({behavior:'smooth', block:'center'}); }
+}
+function addTemp(form){
+  var f = findF(form.getAttribute('data-temp')); if(!f) return;
+  var d = form.d.value, lo = form.min.value === '' ? null : tIn(+form.min.value), hi = form.max.value === '' ? null : tIn(+form.max.value);
+  if(!HL.valid(d) || d > TODAY){ say('Pick the day of the reading.'); return; }
+  if(lo === null && hi === null){ say('Type the low, the high, or one reading.'); form.min.focus(); return; }
+  if((lo !== null && (lo < -30 || lo > 40)) || (hi !== null && (hi < -30 || hi > 40))){ say('That temperature looks wrong for a fridge. Check °C / °F in Settings.'); return; }
+  if(f.ex){ say('This is the example fridge. Press "Start with my tortoise" to log your own.'); return; }
+  if(lo !== null && hi !== null && lo > hi){ var x = lo; lo = hi; hi = x; }
+  f.temps = f.temps.filter(function(r){ return r.d !== d; }); f.temps.push({d: d, min: lo, max: hi});
+  started(); logged(); save(); track('temp-added'); renderAll();
+}
+
+/* ---------- vet sheet (Pro) ---------- */
+function sheet(id){
+  var t = findT(id); if(!t) return;
+  if(!isPro() && !t.ex) return proGate('The vet sheet');
+  var a = HL.analyze(t, {step: S.step, today: TODAY}), f = fridgeOf(t), end = a.last ? a.last.d : TODAY, ts = HL.tempSummary(f.temps, S.band, t.inDate, TODAY);
+  var h = '<h1>' + nm(t) + (t.species ? ' · ' + esc(t.species) : '') + ': hibernation record</h1>';
+  h += '<p>Into the fridge ' + fmt(t.inDate, true) + ' at <b>' + g(t.w0) + '</b>' + (a.wake ? '; planned wake ' + fmt(a.wake, true) + ' (' + a.weeks + ' weeks)' : '') + '. Printed ' + fmt(TODAY, true) + '. Scale reads to ' + g(S.step) + '.</p>';
+  if(a.last) h += '<p>Latest weigh-in ' + fmt(a.last.d, true) + ': <b>' + g(a.last.g) + '</b>, ' + (a.last.lossG >= 0 ? 'lost ' + g(a.last.lossG) + ' (' + pct(a.last.lossPct, 2) + ')' : 'gained ' + g(-a.last.lossG)) + ' in ' + days(a.last.days) + (a.pace !== null ? '; fitted pace ' + pct(a.pace, 2) + ' of start weight a month' : '') + '.</p>';
+  h += verdictHTML(t, a).replace(/<div class="verdict[^"]*">/, '<div style="border:1px solid #000;padding:6px">');
+  h += chartSVG(t, a);
+  h += '<table><thead><tr><th>Date</th><th>Days in</th><th>Grams</th><th>Lost</th><th>Lost %</th><th>1%/month allows</th><th>Urine</th></tr></thead><tbody><tr><td>' + fmt(t.inDate, true) + '</td><td>0</td><td>' + g(t.w0) + '</td><td></td><td></td><td></td><td></td></tr>';
+  a.rows.forEach(function(r){ h += '<tr><td>' + fmt(r.d, true) + '</td><td>' + r.days + '</td><td>' + g(r.g) + '</td><td>' + g(r.lossG) + '</td><td>' + pct(r.lossPct, 2) + '</td><td>' + g(r.allowedG) + '</td><td>' + (r.urine ? 'yes' : '') + '</td></tr>'; });
+  h += '</tbody></table>';
+  h += '<h2 style="font-size:15px;margin-top:12px">' + esc(f.name || 'Fridge') + ', ' + fmt(t.inDate) + ' to ' + fmt(TODAY) + '</h2>';
+  h += ts.days ? '<p>' + ts.days + ' days logged: ' + ts.ok + ' inside ' + tShow(S.band.lo) + '–' + tShow(S.band.hi) + ', ' + ts.amber + ' just outside, ' + ts.red + ' at or below ' + tShow(HL.COLD_RED) + ' or above ' + tShow(HL.HOT_RED) + '. Lowest ' + tShow(ts.lo) + ' (' + fmt(ts.loD) + '), highest ' + tShow(ts.hi) + ' (' + fmt(ts.hiD) + ').</p>' + stripSVG(f) : '<p>No fridge readings logged.</p>';
+  h += '<p style="margin-top:12px">Guidelines used: weight loss no more than 1% of body weight a month and 8–10% in total, wake if urine is passed (BVNA); fridge 5°C ± 2 (Tortoise Trust). Made with Hibernation Log, samsbench.com/hibernation-log. Not veterinary advice.</p>';
+  $('sheet').innerHTML = h;
+  if(!t.ex) track('vet-sheet');
+  setTimeout(function(){ window.print(); }, 50);
+}
+
+/* ---------- thermometer files (Pro) ---------- */
+var impText = null, impTarget = null;
+function openImp(fid){
+  if(!isPro() && !S.example) return proGate('Reading a thermometer file');
+  if(S.example){ say('Start with your own tortoise first, then read your file into your fridge.'); return; }
+  impTarget = fid; impText = null;
+  $('impFridge').innerHTML = mineF().map(function(f){ return '<option value="' + esc(f.id) + '">' + esc(f.name || 'Fridge') + '</option>'; }).join('');
+  $('impFridge').value = fid; $('impMsg').innerHTML = ''; $('impOrder').classList.add('hide');
+  var dlg = $('imp'); if(dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+}
+function runImp(order){
+  var p = HL.parseSensor(impText, {order: order}), f = findF($('impFridge').value);
+  if(p.error === 'order'){ $('impOrder').classList.remove('hide'); $('impMsg').innerHTML = ''; return; }
+  $('impOrder').classList.add('hide');
+  if(p.error || !p.days.length || !f){ track('import-fail'); $('impMsg').innerHTML = '<span class="err">Couldn\'t find dates and temperatures in that file. It needs a column of dates/times and a column of temperatures. Send it to sam@samsbench.com and I\'ll make it read.</span>'; return; }
+  var have = {}; f.temps.forEach(function(r){ have[r.d] = r; });
+  var added = 0, replaced = 0;
+  p.days.forEach(function(d){ if(have[d.d]) replaced++; else added++; have[d.d] = {d: d.d, min: d.min, max: d.max, src: 'file'}; });
+  f.temps = Object.keys(have).sort().map(function(k){ return have[k]; });
+  started(); logged(); save(); track('logger-import'); renderAll();
+  $('impMsg').innerHTML = '<p class="ok" style="color:var(--green);font-weight:700">Read ' + p.rows.toLocaleString('en-US') + ' readings from "' + esc(p.col) + '" (' + (p.unit === 'F' ? '°F' : '°C') + (p.unitGuessed ? ', judged from the numbers' : '') + '): ' + p.days.length + ' days, ' + added + ' new' + (replaced ? ', ' + replaced + ' replaced' : '') + '.' + (p.skipped ? ' Skipped ' + p.skipped + ' lines without a date or number.' : '') + '</p>';
+}
+
+/* ---------- Pro unlock ---------- */
+function sha256hex(s){ return crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)).then(function(buf){ return Array.prototype.map.call(new Uint8Array(buf), function(b){ return ('0' + b.toString(16)).slice(-2); }).join(''); }); }
+var unlocking = false;
+function unlock(){
+  var v = $('proKey').value.trim(), msg = $('proMsg');
+  if(unlocking) return;
+  if(!v){ msg.innerHTML = '<span class="err">Type the email you paid with, or your gift code.</span>'; return; }
+  if(v.indexOf('@') < 0){
+    if(!window.crypto || !crypto.subtle){ msg.innerHTML = '<span class="err">This browser can\'t check codes. Try another browser.</span>'; return; }
+    unlocking = true; msg.textContent = 'Checking…';
+    sha256hex(v.toUpperCase().replace(/[^A-Z0-9]/g, '')).then(function(hx){ return giftAsk(hx).then(function(ok){ return [hx, ok]; }); }).then(function(r){
+      unlocking = false;
+      if(r[1]){ PRO = {gift: r[0].slice(0, 12)}; lsSet(PROKEY, PRO); track('pro-gift'); track('gift-' + r[0].slice(0, 8)); msg.textContent = ''; renderAll(); say('Pro unlocked. Enjoy!'); }
+      else { track('code-miss'); msg.innerHTML = '<span class="err">That code didn\'t match. Check the letters, or use the email you paid with.</span>'; }
+    }, function(){ unlocking = false; msg.innerHTML = '<span class="err">Couldn\'t check that code right now. It may be fine: wait a few minutes and try again.</span>'; });
+    return;
+  }
+  unlocking = true; msg.textContent = 'Checking…';
+  fetch(VERIFY_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({app:APP_KEY, email:v})})
+    .then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .then(function(j){
+      unlocking = false;
+      if(j && j.ok && j.valid){ PRO = {email:v.toLowerCase()}; lsSet(PROKEY, PRO); track('pro-unlocked'); msg.textContent = ''; renderAll(); say('Pro unlocked. Thank you!'); }
+      else if(j && j.ok){ track('pro-notfound'); msg.innerHTML = '<span class="err">No purchase found for that email. Use the email you typed at checkout. Just paid? Wait a minute and try again.</span>'; }
+      else throw new Error('bad reply');
+    }).catch(function(){ unlocking = false; msg.innerHTML = '<span class="err">Couldn\'t reach the checker right now. Check your connection, or wait a few minutes and try again.</span>'; });
+}
+
+/* ---------- files ---------- */
+function download(name, text, type){
+  var blob = new Blob([text], {type:type}), a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function copyText(text, okMsg){
+  function fallback(){ var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); say(okMsg); }catch(e){ say('Copy failed. The link is ' + text); } document.body.removeChild(ta); }
+  try{ if(navigator.clipboard && window.isSecureContext){ navigator.clipboard.writeText(text).then(function(){ say(okMsg); }, fallback); } else fallback(); }catch(e){ fallback(); }
+}
+
+/* ---------- wiring ---------- */
+$('btnStart').addEventListener('click', function(){ openEd(null); });
+$('btnAddT').addEventListener('click', function(){ openEd(null); });
+$('edForm').addEventListener('submit', saveEd);
+$('btnCancel').addEventListener('click', closeEd);
+$('btnDel').addEventListener('click', delEd);
+$('ed').addEventListener('cancel', function(){ editing = null; });
+document.addEventListener('submit', function(e){
+  var f = e.target;
+  if(f.hasAttribute && f.hasAttribute('data-weigh')){ e.preventDefault(); addWeigh(f); }
+  else if(f.hasAttribute && f.hasAttribute('data-temp')){ e.preventDefault(); addTemp(f); }
+});
+document.addEventListener('click', function(e){
+  var b = e.target.closest ? e.target.closest('[data-edit],[data-addt],[data-delw],[data-delt],[data-sheet],[data-import],[data-fren]') : null; if(!b) return;
+  if(b.hasAttribute('data-edit')) openEd(b.getAttribute('data-edit'));
+  else if(b.hasAttribute('data-addt')) openEd(null);
+  else if(b.hasAttribute('data-sheet')) sheet(b.getAttribute('data-sheet'));
+  else if(b.hasAttribute('data-import')) openImp(b.getAttribute('data-import'));
+  else if(b.hasAttribute('data-fren')){ var fr = findF(b.getAttribute('data-fren')); if(!fr || fr.ex) return; var nn = prompt('Name for this fridge', fr.name || 'Fridge'); if(nn !== null && nn.trim()){ fr.name = nn.trim().slice(0, 60); save(); renderAll(); } }
+  else if(b.hasAttribute('data-delw')){ var p = b.getAttribute('data-delw').split('|'), t = findT(p[0]); if(!t || t.ex) return; t.weighs = t.weighs.filter(function(w){ return !(w.d === p[1] && String(w.g) === p[2]); }); save(); renderAll(); }
+  else if(b.hasAttribute('data-delt')){ var q = b.getAttribute('data-delt').split('|'), f = findF(q[0]); if(!f || f.ex) return; f.temps = f.temps.filter(function(r){ return r.d !== q[1]; }); save(); renderAll(); }
+});
+$('uC').addEventListener('click', function(){ S.unit = 'C'; save(); renderAll(); });
+$('uF').addEventListener('click', function(){ if(S.unit !== 'F') trackOnce('unit-f'); S.unit = 'F'; save(); renderAll(); });
+$('step').addEventListener('change', function(){ var v = +this.value; S.step = v > 0 && v <= 50 ? v : 1; save(); renderAll(); });
+['bandLo', 'bandHi'].forEach(function(id){ $(id).addEventListener('change', function(){
+  var lo = tIn(+$('bandLo').value), hi = tIn(+$('bandHi').value);
+  if(lo !== null && hi !== null && lo < hi && lo > HL.COLD_RED && hi < HL.HOT_RED){ S.band = {lo: lo, hi: hi}; save(); } else say('The band has to sit between ' + tShow(HL.COLD_RED) + ' and ' + tShow(HL.HOT_RED) + ', low under high.');
+  renderAll();
+}); });
+$('impFile').addEventListener('change', function(){
+  var file = this.files && this.files[0]; if(!file) return;
+  if(file.size > 15e6){ $('impMsg').innerHTML = '<span class="err">That file is over 15 MB. Export a shorter date range.</span>'; this.value = ''; return; }
+  var rd = new FileReader(); rd.onload = function(){ impText = String(rd.result || ''); runImp(); }; rd.readAsText(file); this.value = '';
+});
+[].forEach.call(document.querySelectorAll('[data-order]'), function(b){ b.addEventListener('click', function(){ if(impText) runImp(b.getAttribute('data-order')); }); });
+$('impClose').addEventListener('click', function(){ var d = $('imp'); if(d.close) try{ d.close(); }catch(e){} d.removeAttribute('open'); });
+$('btnShare').addEventListener('click', function(){ copyText(shareLink(), 'Link copied. Paste it into a message or email.'); track('share-copy'); });
+$('btnBackup').addEventListener('click', function(){ track('backup'); download('hibernation-log-backup-' + TODAY + '.json', JSON.stringify(S, null, 1), 'application/json'); });
+$('fileIn').addEventListener('change', function(){
+  var f = this.files && this.files[0]; if(!f) return;
+  var rd = new FileReader();
+  rd.onload = function(){
+    var st = null; try{ st = HL.clean(JSON.parse(rd.result)); }catch(e){}
+    if(!st){ say('That file isn\'t a Hibernation Log backup.'); return; }
+    st.torts.forEach(function(t){ t.ex = false; }); st.fridges.forEach(function(x){ x.ex = false; }); st.example = false;
+    if(!isPro() && (st.torts.length > FREE_TORTS || st.fridges.length > FREE_FRIDGES)){ proGate('A backup with more than one tortoise or fridge'); return; }
+    if(mineT().length && !confirm('Replace the ' + mineT().length + ' tortoise(s) here with the ' + st.torts.length + ' in the backup?')) return;
+    S = st; save(); track('restore'); renderAll(); say('Backup loaded.');
+  };
+  rd.readAsText(f); this.value = '';
+});
+$('btnBuy').addEventListener('click', function(){ track('buy-click'); });
+$('btnUnlock').addEventListener('click', unlock);
+$('proKey').addEventListener('keydown', function(e){ if(e.key === 'Enter') unlock(); });
+/* another tab saved: take its copy unless a box is being typed in here */
+function typing(){ var a = document.activeElement; return !!a && (/^(TEXTAREA|SELECT)$/.test(a.tagName) || (a.tagName === 'INPUT' && !/^(checkbox|radio|button|submit|file)$/.test(a.type))); }
+var PENDING = false;
+function adoptOther(){ var st = HL.clean(lsGet(KEY, null)); if(st){ S = st; } PRO = lsGet(PROKEY, null); if(typing() || $('ed').open){ PENDING = true; return; } HUSH = true; try{ renderAll(); }finally{ HUSH = false; } }
+var lastNarrow = (window.innerWidth || 800) < 600;
+window.addEventListener('resize', function(){ var n = (window.innerWidth || 800) < 600; if(n !== lastNarrow && !typing()){ lastNarrow = n; HUSH = true; try{ renderAll(); }finally{ HUSH = false; } } });
+window.addEventListener('storage', function(e){ if(e.key === KEY || e.key === PROKEY || e.key === null) adoptOther(); });
+document.addEventListener('focusout', function(){ setTimeout(function(){ if(PENDING && !typing() && !$('ed').open){ PENDING = false; renderAll(); } }, 0); });
+
+if(!lsSet('hls.probe', 1)){ SAVE_OK = false; $('noSave').classList.remove('hide'); }
+renderAll();
+try{ var seenPro = false; new IntersectionObserver(function(es){ es.forEach(function(x){ if(x.isIntersecting && !seenPro && !isPro()){ seenPro = true; track('pro-view'); } }); }).observe($('proSec')); }catch(e){}
+if(GC_CODE){ var gs = document.createElement('script'); gs.async = true; gs.src = '//gc.zgo.at/count.js'; gs.setAttribute('data-goatcounter', 'https://' + GC_CODE + '.goatcounter.com/count'); if(SELFTEST) gs.setAttribute('data-goatcounter-settings', '{"no_onload": true}'); document.head.appendChild(gs); }   // self-test: no pageview, so /hibernation-log visits stay real
+(function(){
+  var q = new URLSearchParams(location.search);
+  var via = (q.get('via') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20), af = (q.get('a') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+  if(VIA_EV) fireVia();
+  if(af) track('aff-' + af);
+  if(q.get('bought') === '1'){ trackOnce('bought-return'); if(!isPro()) setTimeout(function(){ $('proSec').scrollIntoView(); $('proKey').focus(); }, 400); }
+  if(via.indexOf('selftest') === 0 && q.get('fire') === 'all'){ ALL_EVENTS.forEach(function(n){ track(n); }); }   // live check only
+})();
+/* ---------- paid pass-on links (11-30; the same block as the other tools, only its last line differs) ---------- */
+(function(P, OWN, RE, HOME, PRICE){
+  var K = P + '.paid', MINE = P + '.pown', D60 = 60 * 864e5, tier = PRICE.replace('$', ''), m = null, now = null, table = null;
+  function get(k){ var s = null; try{ s = localStorage.getItem(k); return JSON.parse(s); }catch(e){ return s; } }
+  function set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+  function mine(x){ return [].concat(get(OWN), get(MINE)).indexOf(x) >= 0; }
+  function src(){ var r = now || get(K); return r && Date.now() - r.t < D60 && !mine(r.v) ? r.v : ''; }
+  function aff(){ var s = get(P + '.aff'); return s && (typeof s !== 'object' || (s.a && Date.now() - s.t < D60)); }
+  try{ m = RE.exec((new URLSearchParams(location.search).get('via') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20)); }catch(e){}
+  if(m && m[2]){ if(!mine(m[1])) set(K, now = {v: m[1], t: Date.now()}); }
+  else if(m){
+    if(!mine(m[1])) set(MINE, [m[1]].concat(get(MINE) || []).slice(0, 20));
+    try{ if((get(K) || {}).v === m[1]) localStorage.removeItem(K); }catch(e){}
+  }
+  if(src()) try{
+    var ac = new AbortController(); setTimeout(function(){ ac.abort(); }, 3000);
+    fetch('https://samsbench.com/data/paid.json', {signal: ac.signal}).then(function(r){ return r.ok ? r.json() : null; }).then(function(j){ table = j; }).catch(function(){});
+  }catch(e){}
+  function swap(e){ try{
+    var a = e.button !== 2 && e.target.closest('a'), x = src(), r, was;
+    if(!a || a.href !== HOME || !x || !table || aff() || !(r = table[x][tier]) || Number(String(r.price).replace('$', '')) !== Number(tier)) return;
+    if(typeof r.url !== 'string' || !/^https:\/\/whop\.com\/checkout\/ch_[A-Za-z0-9]+\/?$/.test(r.url)) return;
+    was = a.getAttribute('href'); a.href = r.url;
+    setTimeout(function(){ if(a.href === r.url) a.setAttribute('href', was); }, 0);
+  }catch(err){} }
+  ['click', 'auxclick'].forEach(function(t){ document.addEventListener(t, swap, true); });
+})('hls', 'hls.vias', /^(hlb\d{4}|hl[a-z0-9]{3})(-s)?$/, CHECKOUT_HOME, PRICE);
+window.HLS = {events:ALL_EVENTS, funnel:FUNNEL_EV, state:function(){ return S; }, pending:function(){ return QUEUE.length + (SENDING ? 1 : 0); }, today:TODAY, shareLink:shareLink};   // for tests
+})();
+</script>
+</body>
+</html>
