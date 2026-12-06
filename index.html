@@ -535,7 +535,8 @@ function shareLink(){ var own = ownCodes(); return SITE + '?via=' + (own.length 
 /* funnel: open (pageview) -> tool-start -> tort-added -> weigh-added -> return-log (logged again on a later day) ; pro-view -> buy-click */
 var FUNNEL_EV = {'tool-start':1, 'tort-added':1, 'weigh-added':1, 'temp-added':1, 'return-log':1, 'weigh-3':1, 'flag-amber':1, 'flag-red':1,
                  'vet-sheet':1, 'logger-import':1, 'days-3':1, 'inapp':1, 'pro-view':1, 'pro-limit':1, 'buy-click':1, 'bought-return':1, 'pro-unlocked':1, 'pro-gift':1, 'share-copy':1};
-var ALL_EVENTS = ['tool-start','tort-added','weigh-added','temp-added','return-log','weigh-3','flag-amber','flag-red','vet-sheet','logger-import','pro-view','pro-limit','buy-click','bought-return','pro-unlocked','pro-gift','share-copy','pro-notfound','code-miss','backup','restore','example-cleared','unit-f','import-fail','days-3','log-day','inapp','fridge-only','woke','undo'];
+var ALL_EVENTS = ['tool-start','tort-added','weigh-added','temp-added','return-log','weigh-3','flag-amber','flag-red','vet-sheet','logger-import','pro-view','pro-limit','buy-click','bought-return','pro-unlocked','pro-gift','share-copy','pro-notfound','code-miss','backup','restore','example-cleared','unit-f','import-fail','days-3','log-day','inapp','fridge-only','woke','undo',
+                  'u-start','u-result','u-export','u-wall','u-return','u-size-1','u-size-2','u-size-3-5','u-size-6-10','u-size-11-20','u-size-21-50','u-size-51+'];
 var ONCE = {}, QUEUE = [], SENDING = false, GC_READY = 0, WAITS = 0, HUSH = false;
 var SELFTEST = SRC.indexOf('selftest') === 0;
 try{ if(new URLSearchParams(location.search).has('skipgc') || localStorage.getItem('skipgc')) GC_CODE = ''; }catch(e){}
@@ -558,6 +559,42 @@ function drain(){
   setTimeout(function(){ SENDING = false; drain(); }, 700);
 }
 function trackOnce(name){ if(ONCE[name]) return; ONCE[name] = 1; track(name); }
+/* ---------- unified funnel (marketing/FUNNEL_STANDARD.md, 12-06): extra u-* events next to the ones above, each once per tab;
+   every one also goes out as "<event>.mail" (the page's source is a letter code hl???/hlb#### or its -s pass-on: groups hl/hlc/hlb + mail/share)
+   or "<event>.web". A self-test sends only "<event>.selftest*" (track does that). Own data = a tortoise of their own, or readings in their own
+   fridge (the example can't be edited). u-size-<band>: own tortoises (the free line counts tortoises); the highest band sent is kept in
+   hls.u.size and every band between it and a new one is sent once, so u-size-X counts browsers whose data ever reached X. ---------- */
+var U_ONCE = {}, U_MAIL = /^hl[cb]?(mail|share)$/.test(SRC), U_SZ = -1, U_TOUCH = false;
+var U_BANDS = [[1, '1'], [2, '2'], [3, '3-5'], [6, '6-10'], [11, '11-20'], [21, '21-50'], [51, '51+']];
+function uSend(n){ if(!GC_CODE || HUSH) return; if(SELFTEST){ track(n); return; } try{ QUEUE.push(n); QUEUE.push(n + (U_MAIL ? '.mail' : '.web')); drain(); }catch(e){} }
+function uOnce(n){ if(HUSH || U_ONCE[n]) return; U_ONCE[n] = 1; uSend(n); }
+function uSize(c){
+  if(SELFTEST || HUSH) return;
+  var k = -1; U_BANDS.forEach(function(b, i){ if(c >= b[0]) k = i; });
+  try{ var h = parseInt(localStorage.getItem('hls.u.size'), 10); if(h >= 0 && h < U_BANDS.length && h > U_SZ) U_SZ = h; }catch(e){}   // read every time: another tab may have sent it
+  if(k <= U_SZ) return;
+  for(var i = U_SZ + 1; i <= k; i++) uSend('u-size-' + U_BANDS[i][1]);
+  U_SZ = k; try{ localStorage.setItem('hls.u.size', String(k)); }catch(e){}
+}
+function uToday(){ var d = new Date(); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); }
+/* the day own data was first seen here (hls.u.day); opening the page on a later day with own data still saved is u-return */
+function uDay(own, atLoad){
+  if(SELFTEST) return;
+  try{
+    var t = parseInt(localStorage.getItem('hls.u.day'), 10);
+    if(!own){ if(atLoad) localStorage.removeItem('hls.u.day'); return; }
+    if(!(t > 0)) localStorage.setItem('hls.u.day', String(uToday()));
+    else if(atLoad && t < uToday()) uOnce('u-return');
+  }catch(e){}
+}
+function uOwn(){ return !!S && (mineT().length > 0 || mineF().some(function(f){ return f.temps.length; })); }
+/* after every save: u-start once this tab changed their own log */
+function uCheck(){
+  if(HUSH || !uOwn()) return;
+  if(U_TOUCH) uOnce('u-start');
+  uSize(mineT().length); uDay(true, false);
+}
+function uExport(any){ if(any || uOwn()) uOnce('u-export'); }   // the example doesn't count; the share link always does
 /* once per browser, ever (kept in localStorage outside the log, not in backups): so these count people, not people x days */
 var EVER = {};   // r2 N6: marked "sent" in hls.ever only after count() was called for it, so closing the page first doesn't lose it for good
 function trackEver(name){ if(ONCE[name]) return; ONCE[name] = 1; var e = lsGet('hls.ever', {}); if(e && typeof e === 'object' && e[name] && !SELFTEST) return; EVER[name] = 1; track(name); }
@@ -621,6 +658,7 @@ var PERSIST_ASKED = false;
 function save(){
   var ok = lsSet(KEY, S); if(ok !== SAVE_OK){ SAVE_OK = ok; $('noSave').classList.toggle('hide', ok); }
   if(ok && !PERSIST_ASKED && !S.example){ PERSIST_ASKED = true; try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){} }
+  uCheck();
 }
 /* Safari clears a site's storage after 7 days without a visit; a weekly weigh-in sits right on that line */
 var IOS = /iP(hone|ad|od)/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -646,7 +684,7 @@ function clearExample(){
    return-log = this browser comes back on a later calendar day, 12+ hours after its first use, and has its own log open or adds to it. Once per browser. */
 function firstUse(){ var f = lsGet('hls.fl', null); if(!f || !HL.valid(f.d) || !isFinite(f.t)){ lsSet('hls.fl', {d: TODAY, t: Date.now()}); } }
 function checkReturn(){ var f = lsGet('hls.fl', null); if(f && HL.valid(f.d) && f.d < TODAY && Date.now() - f.t > 12 * 3600e3) trackEver('return-log'); }
-function started(){ trackEver('tool-start'); firstUse(); }
+function started(){ trackEver('tool-start'); firstUse(); U_TOUCH = true; }
 function logged(kind){
   checkReturn();
   var dd = lsGet('hls.days', []); if(!Array.isArray(dd)) dd = [];
@@ -833,7 +871,7 @@ function renderPro(){
   if(isPro()) $('proState').innerHTML = '<p class="ok">Pro is on in this browser' + (PRO.email ? ' (' + esc(PRO.email) + ')' : '') + '. Add as many tortoises and fridges as you need.</p>';
   else $('proState').innerHTML = /[?&]bought=1/.test(location.search) ? '<p class="ok">Thanks for buying! Enter the email you paid with to unlock.</p>' : '';
 }
-function proGate(why){ track('pro-limit'); say(why + ' is part of Pro (' + PRICE + ' once).'); AUTO_SCROLL = Date.now(); $('proSec').scrollIntoView({behavior:'smooth'}); }
+function proGate(why){ track('pro-limit'); uOnce('u-wall'); say(why + ' is part of Pro (' + PRICE + ' once).'); AUTO_SCROLL = Date.now(); $('proSec').scrollIntoView({behavior:'smooth'}); }
 
 /* ---------- tortoise dialog ---------- */
 var editing = null;
@@ -909,7 +947,7 @@ function addWeigh(form){
   var old = t.weighs.filter(function(w){ return w.d === d; })[0];
   t.weighs = t.weighs.filter(function(w){ return w.d !== d; }); t.weighs.push({d: d, g: gg, urine: ur, note: ''});
   started(); logged(); save();
-  track('weigh-added');
+  track('weigh-added'); uOnce('u-result');   // a weigh-in of their own tortoise, judged against the line
   var a = HL.analyze(t, {step: S.step, today: TODAY});
   if(a.rows.length >= 3) trackEver('weigh-3');
   if(a.state === 'red') trackEver('flag-red'); else if(a.state === 'amber' || a.projWarn) trackEver('flag-amber');
@@ -951,7 +989,7 @@ function sheet(id){
   h += ts.days ? '<p>' + ts.days + ' days logged: ' + ts.ok + ' inside ' + tShow(S.band.lo) + '–' + tShow(S.band.hi) + ', ' + ts.amber + ' just outside, ' + ts.red + ' at or below ' + tShow(HL.COLD_RED) + ' or above ' + tShow(HL.HOT_RED) + '. Lowest ' + tShow(ts.lo) + ' (' + fmt(ts.loD) + '), highest ' + tShow(ts.hi) + ' (' + fmt(ts.hiD) + ').</p>' + stripSVG(f, t.inDate, a.woke || TODAY) : '<p>No fridge readings logged.</p>';
   h += '<p style="margin-top:12px">Guidelines used: weight loss no more than 1% of body weight a month and 8–10% in total, wake if urine is passed (BVNA); fridge 5°C ± 2 (Tortoise Trust). Made with Hibernation Log, samsbench.com/hibernation-log. Not veterinary advice.</p>';
   $('sheet').innerHTML = h; document.body.classList.add('sheeting');
-  if(!t.ex) track('vet-sheet');
+  if(!t.ex){ track('vet-sheet'); uExport(false); }
   setTimeout(function(){ window.print(); }, 50);
 }
 
@@ -1060,8 +1098,8 @@ $('impFile').addEventListener('change', function(){
 [].forEach.call(document.querySelectorAll('[data-unit]'), function(b){ b.addEventListener('click', function(){ if(impText){ IMP.unit = b.getAttribute('data-unit'); runImp(); } }); });
 $('impCols').addEventListener('click', function(e){ var b = e.target.closest('[data-col]'); if(b && impText){ IMP.col = +b.getAttribute('data-col'); runImp(); } });
 $('impClose').addEventListener('click', function(){ var d = $('imp'); if(d.close) try{ d.close(); }catch(e){} d.removeAttribute('open'); });
-$('btnShare').addEventListener('click', function(){ copyText(shareLink(), 'Link copied. Paste it into a message or email.'); track('share-copy'); });
-function backup(){ refreshToday(); track('backup'); if(!S.example){ S.lastBackup = TODAY; save(); } download('hibernation-log-backup-' + TODAY + '.json', JSON.stringify(S, null, 1), 'application/json'); renderBackup(); }
+$('btnShare').addEventListener('click', function(){ copyText(shareLink(), 'Link copied. Paste it into a message or email.'); track('share-copy'); uExport(true); });
+function backup(){ refreshToday(); track('backup'); uExport(false); if(!S.example){ S.lastBackup = TODAY; save(); } download('hibernation-log-backup-' + TODAY + '.json', JSON.stringify(S, null, 1), 'application/json'); renderBackup(); }
 $('btnBackup').addEventListener('click', backup);
 $('btnBackup2').addEventListener('click', backup);
 $('fileIn').addEventListener('change', function(){
@@ -1074,7 +1112,7 @@ $('fileIn').addEventListener('change', function(){
     if(!isPro() && (st.torts.length > FREE_TORTS || st.fridges.length > FREE_FRIDGES)){ proGate('A backup with more than one tortoise or fridge'); return; }
     var hasT = mineF().some(function(x){ return x.temps.length; });
     if((mineT().length || hasT) && !confirm('Replace what is logged here (' + mineT().length + ' tortoise(s)' + (hasT ? ' and the fridge readings' : '') + ') with the backup (' + st.torts.length + ' tortoise(s))?')) return;
-    S = st; save(); track('restore'); renderAll(); say('Backup loaded.');
+    S = st; U_TOUCH = true; save(); track('restore'); renderAll(); say('Backup loaded.');
   };
   rd.readAsText(f); this.value = '';
 });
@@ -1102,6 +1140,7 @@ if(GC_CODE){ var gs = document.createElement('script'); gs.async = true; gs.onlo
   var via = (q.get('via') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20), af = (q.get('a') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
   if(VIA_EV) fireVia();
   if(af) track('aff-' + af);
+  uDay(uOwn(), true); if(uOwn()) uSize(mineT().length);   // u-return, and the size band of tortoises saved before this visit
   if(q.get('bought') === '1'){ trackOnce('bought-return'); if(!isPro()) setTimeout(function(){ AUTO_SCROLL = Date.now(); $('proSec').scrollIntoView(); $('proKey').focus(); }, 400); }
   if(via.indexOf('selftest') === 0 && q.get('fire') === 'all'){ setTimeout(function(){ ALL_EVENTS.forEach(function(n){ track(n); }); QUEUE.push('!pv:/hibernation-log/selftest-pv'); drain(); }, 6000); }   // 12-04: hits right after a visitor's first one were dropped (selftest1/3); the self-test waits 6 s after via-* before the rest   // live check only; the pageview path is checked on its own path
   if(!SELFTEST && (mineT().length || mineF().some(function(f){ return f.temps.length; }))) checkReturn();   // opened its own log on a later day
