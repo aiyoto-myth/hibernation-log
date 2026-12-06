@@ -564,7 +564,7 @@ function trackOnce(name){ if(ONCE[name]) return; ONCE[name] = 1; track(name); }
    or "<event>.web". A self-test sends only "<event>.selftest*" (track does that). Own data = a tortoise of their own, or readings in their own
    fridge (the example can't be edited). u-size-<band>: own tortoises (the free line counts tortoises); the highest band sent is kept in
    hls.u.size and every band between it and a new one is sent once, so u-size-X counts browsers whose data ever reached X. ---------- */
-var U_ONCE = {}, U_MAIL = /^hl[cb]?(mail|share)$/.test(SRC), U_SZ = -1, U_TOUCH = false;
+var U_ONCE = {}, U_MAIL = /^hl[cb]?(mail|share)$/.test(viaGroup((function(){ try{ return sessionStorage.getItem('hls.src') || ''; }catch(e){ return ''; } })())), U_SZ = -1, U_TOUCH = false;   // .mail = this tab came in on a letter or pass-on code (not the 60-day memory SRC also uses)
 var U_BANDS = [[1, '1'], [2, '2'], [3, '3-5'], [6, '6-10'], [11, '11-20'], [21, '21-50'], [51, '51+']];
 function uSend(n){ if(!GC_CODE || HUSH) return; if(SELFTEST){ track(n); return; } try{ QUEUE.push(n); QUEUE.push(n + (U_MAIL ? '.mail' : '.web')); drain(); }catch(e){} }
 function uOnce(n){ if(HUSH || U_ONCE[n]) return; U_ONCE[n] = 1; uSend(n); }
