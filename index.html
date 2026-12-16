@@ -179,7 +179,7 @@ dialog .fields .w{grid-column:1/-1}
 </div>
 
 <section id="proSec">
-  <h2>Hibernation Log Pro · <span id="priceTag">$9</span> once</h2>
+  <h2>Hibernation Log Pro · first month free, then <span id="priceTag">$3</span> a month</h2>
   <p style="margin:0">The free log covers one tortoise and one fridge, every weigh-in and every reading, for as long as you like. Pro is for keepers with more than one:</p>
   <ul>
     <li>Every tortoise and every fridge you have, this winter and next.</li>
@@ -188,7 +188,7 @@ dialog .fields .w{grid-column:1/-1}
   </ul>
   <div id="proState"></div>
   <div id="proBuy">
-    <div class="row"><a class="btn" id="btnBuy" href="#" rel="noopener">Get Pro for <span class="pp">$9</span></a><span>Pay once. No subscription.</span></div>
+    <div class="row"><a class="btn" id="btnBuy" href="#" rel="noopener">Get Pro: first month free</a><span>Then <span class="pp">$3</span> a month. Cancel any time on Whop; cancel in the first month and you pay nothing.</span></div>
     <p style="margin:8px 0 12px;font-size:14px">Secure checkout by Whop, a payment company. Card, Apple Pay or PayPal.</p>
     <label for="proKey"><b>Got a code from a club, rescue or newsletter? Type it here. Already bought? Enter the email you paid with.</b></label>
     <div class="row" style="margin-top:6px"><input type="email" id="proKey" placeholder="you@example.com or gift code" style="flex:1 1 220px"><button class="btn ghost" id="btnUnlock">Unlock Pro</button></div>
@@ -489,9 +489,9 @@ var $ = function(id){ return document.getElementById(id); };
 var SITE = 'https://samsbench.com/hibernation-log/';
 var APP_KEY = 'hibernation-log';
 var VERIFY_URL = 'https://app-bizz-api.whop.site/api/verify';
-var CHECKOUT_HOME = 'https://whop.com/checkout/ch_eDQrPvocYyxuYU4/';
-var CHECKOUT_PLAN = 'https://whop.com/checkout/plan_zBPXbnifYrSok';
-var PRICE = '$9';
+var CHECKOUT_HOME = 'https://whop.com/checkout/ch_xKp7a8Hrquej2pi/';
+var CHECKOUT_PLAN = 'https://whop.com/checkout/plan_2j5OGmNU3htxS';
+var PRICE = '$3';
 /* gift codes are checked by app-bizz-api (FACTORY 4): only their fingerprints, and only on the server (gift_hashes.json) */
 var GIFT_OK = {};
 function giftAsk(h){ return fetch(VERIFY_URL, {method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({app:APP_KEY, gift:h})}).then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function(j){ if(!j || !j.ok) throw new Error('bad reply'); GIFT_OK[h] = !!j.valid; return GIFT_OK[h]; }); }
@@ -535,7 +535,7 @@ function shareLink(){ var own = ownCodes(); return SITE + '?via=' + (own.length 
 /* funnel: open (pageview) -> tool-start -> tort-added -> weigh-added -> return-log (logged again on a later day) ; pro-view -> buy-click */
 var FUNNEL_EV = {'tool-start':1, 'tort-added':1, 'weigh-added':1, 'temp-added':1, 'return-log':1, 'weigh-3':1, 'flag-amber':1, 'flag-red':1,
                  'vet-sheet':1, 'logger-import':1, 'days-3':1, 'inapp':1, 'pro-view':1, 'pro-limit':1, 'buy-click':1, 'bought-return':1, 'pro-unlocked':1, 'pro-gift':1, 'share-copy':1};
-var ALL_EVENTS = ['tool-start','tort-added','weigh-added','temp-added','return-log','weigh-3','flag-amber','flag-red','vet-sheet','logger-import','pro-view','pro-limit','buy-click','bought-return','pro-unlocked','pro-gift','share-copy','pro-notfound','code-miss','backup','restore','example-cleared','unit-f','import-fail','days-3','log-day','inapp','fridge-only','woke','undo',
+var ALL_EVENTS = ['tool-start','tort-added','weigh-added','temp-added','return-log','weigh-3','flag-amber','flag-red','vet-sheet','logger-import','pro-view','pro-limit','buy-click','bought-return','pro-unlocked','pro-gift','share-copy','pro-notfound','code-miss','backup','restore','example-cleared','unit-f','import-fail','days-3','log-day','inapp','fridge-only','woke','undo','pro-lapsed',
                   'u-start','u-result','u-export','u-wall','u-return','u-size-1','u-size-2','u-size-3-5','u-size-6-10','u-size-11-20','u-size-21-50','u-size-51+'];
 var ONCE = {}, QUEUE = [], SENDING = false, GC_READY = 0, WAITS = 0, HUSH = false;
 var SELFTEST = SRC.indexOf('selftest') === 0;
@@ -640,6 +640,18 @@ function tOut(c){ return c === null || !isFinite(c) ? '' : HL.round(S.unit === '
 var S = null, PRO = lsGet(PROKEY, null), SAVE_OK = true;
 if(PRO && (typeof PRO !== 'object' || (PRO.email && typeof PRO.email !== 'string') || (PRO.gift && typeof PRO.gift !== 'string'))) PRO = null;
 function isPro(){ return !!(PRO && (PRO.email || PRO.gift)); }
+/* 12-17 (user 12-16): Pro is first month free, then monthly (was $9 once, plan_zBPXbnifYrSok; its buyers stay Pro, /api/verify still says
+   valid for them). So an email unlock asks /api/verify again once a week; a cancelled or lapsed plan stops being Pro (event pro-lapsed).
+   A failed check (offline, server down) keeps Pro. Gift codes are not re-checked. */
+function recheckPro(){
+  if(!PRO || !PRO.email || Date.now() - (+PRO.checked || 0) < 7 * 864e5) return;
+  try{ fetch(VERIFY_URL, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({app:APP_KEY, email:PRO.email})})
+    .then(function(r){ return r.ok ? r.json() : null; }).then(function(j){
+      if(!j || !j.ok || !PRO || !PRO.email) return;
+      if(j.valid){ PRO.checked = Date.now(); lsSet(PROKEY, PRO); }
+      else { PRO = null; try{ localStorage.removeItem(PROKEY); }catch(e){} track('pro-lapsed'); renderAll(); }
+    }).catch(function(){}); }catch(e){}
+}
 function example(){
   var inD = HL.addDays(TODAY, -36), w0 = 712, ws = [], temps = [];
   [7, 14, 21, 28, 35].forEach(function(d, i){ ws.push({d: HL.addDays(inD, d), g: [711, 709, 708, 706, 705][i], urine: false, note: ''}); });
@@ -871,7 +883,7 @@ function renderPro(){
   if(isPro()) $('proState').innerHTML = '<p class="ok">Pro is on in this browser' + (PRO.email ? ' (' + esc(PRO.email) + ')' : '') + '. Add as many tortoises and fridges as you need.</p>';
   else $('proState').innerHTML = /[?&]bought=1/.test(location.search) ? '<p class="ok">Thanks for buying! Enter the email you paid with to unlock.</p>' : '';
 }
-function proGate(why){ track('pro-limit'); uOnce('u-wall'); say(why + ' is part of Pro (' + PRICE + ' once).'); AUTO_SCROLL = Date.now(); $('proSec').scrollIntoView({behavior:'smooth'}); }
+function proGate(why){ track('pro-limit'); uOnce('u-wall'); say(why + ' is part of Pro (first month free, then ' + PRICE + ' a month).'); AUTO_SCROLL = Date.now(); $('proSec').scrollIntoView({behavior:'smooth'}); }
 
 /* ---------- tortoise dialog ---------- */
 var editing = null;
@@ -1041,7 +1053,7 @@ function unlock(){
     .then(function(r){ if(!r.ok) throw new Error('http ' + r.status); return r.json(); })
     .then(function(j){
       unlocking = false;
-      if(j && j.ok && j.valid){ PRO = {email:v.toLowerCase()}; lsSet(PROKEY, PRO); track('pro-unlocked'); msg.textContent = ''; renderAll(); say('Pro unlocked. Thank you!'); }
+      if(j && j.ok && j.valid){ PRO = {email:v.toLowerCase(), checked:Date.now()}; lsSet(PROKEY, PRO); track('pro-unlocked'); msg.textContent = ''; renderAll(); say('Pro unlocked. Thank you!'); }
       else if(j && j.ok){ track('pro-notfound'); msg.innerHTML = '<span class="err">No purchase found for that email. Use the email you typed at checkout. Just paid? Wait a minute and try again.</span>'; }
       else throw new Error('bad reply');
     }).catch(function(){ unlocking = false; msg.innerHTML = '<span class="err">Couldn\'t reach the checker right now. Check your connection, or wait a few minutes and try again.</span>'; });
@@ -1131,7 +1143,7 @@ document.addEventListener('focusout', function(){ setTimeout(function(){ if(PEND
 if(!lsSet('hls.probe', 1)){ SAVE_OK = false; $('noSave').classList.remove('hide'); }
 var INAPP = /FBAN|FBAV|Instagram|Line\/|; wv\)/.test(navigator.userAgent || '');
 if(INAPP){ track('inapp'); $('noSave').querySelector('span').textContent = 'You opened this inside an app (Facebook, Instagram…). Its browser may not keep your log: open the page in Safari or Chrome (menu ⋯ → Open in browser) before you start.'; $('noSave').classList.remove('hide'); }
-renderAll();
+renderAll(); recheckPro();
 var AUTO_SCROLL = 0;
 try{ var seenPro = false; new IntersectionObserver(function(es){ es.forEach(function(x){ if(x.isIntersecting && !seenPro && !isPro() && Date.now() - AUTO_SCROLL > 1500 && document.visibilityState === 'visible'){ seenPro = true; track('pro-view'); } }); }, {threshold: 0.5}).observe($('proSec')); }catch(e){}
 if(GC_CODE){ var gs = document.createElement('script'); gs.async = true; gs.onload = function(){ if(!GC_READY) GC_READY = Date.now(); }; gs.src = '//gc.zgo.at/count.js'; gs.setAttribute('data-goatcounter', 'https://' + GC_CODE + '.goatcounter.com/count'); if(SELFTEST) gs.setAttribute('data-goatcounter-settings', '{"no_onload": true}'); document.head.appendChild(gs); }   // self-test: no pageview, so /hibernation-log visits stay real
