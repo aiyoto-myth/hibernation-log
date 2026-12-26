@@ -476,6 +476,7 @@ var HL = (function(){
 
   /* stored or restored state: keep only what the page understands */
   function str(v, n){ return typeof v === 'string' ? v.slice(0, n || 80) : ''; }
+  function safeId(v, fallback){ return typeof v === 'string' && /^[A-Za-z0-9_-]{1,30}$/.test(v) ? v : fallback; }
   function clean(st){
     if(!st || typeof st !== 'object' || !Array.isArray(st.torts)) return null;
     var out = {v: 1, unit: st.unit === 'F' ? 'F' : 'C', step: +st.step > 0 && +st.step <= 50 ? +st.step : 1, example: !!st.example,
@@ -484,16 +485,16 @@ var HL = (function(){
                torts: [], fridges: [], firstLog: valid(st.firstLog) ? st.firstLog : null};
     (Array.isArray(st.fridges) ? st.fridges : []).slice(0, 50).forEach(function(f){
       if(!f || typeof f !== 'object') return;
-      out.fridges.push({id: str(f.id, 30) || ('f' + out.fridges.length), name: str(f.name, 60), ex: !!f.ex,
+      out.fridges.push({id: safeId(f.id, 'f' + out.fridges.length), name: str(f.name, 60), ex: !!f.ex,
         temps: (Array.isArray(f.temps) ? f.temps : []).filter(function(r){ return r && valid(r.d) && (numOrNull(r.min) !== null || numOrNull(r.max) !== null); }).slice(-2000)
           .map(function(r){ var o = {d: r.d, min: numOrNull(r.min), max: numOrNull(r.max)}; if(r.src) o.src = str(r.src, 20); return o; })});
     });
     if(!out.fridges.length) out.fridges.push({id: 'f0', name: 'Fridge', ex: false, temps: []});
     st.torts.slice(0, 200).forEach(function(t){
       if(!t || typeof t !== 'object') return;
-      out.torts.push({id: str(t.id, 30) || ('t' + out.torts.length), name: str(t.name, 60), species: str(t.species, 60), ex: !!t.ex,
+      out.torts.push({id: safeId(t.id, 't' + out.torts.length), name: str(t.name, 60), species: str(t.species, 60), ex: !!t.ex,
         w0: +t.w0 > 0 && +t.w0 < 100000 ? +t.w0 : null, inDate: valid(t.inDate) ? t.inDate : null, planWeeks: +t.planWeeks > 0 && +t.planWeeks <= 30 ? Math.round(+t.planWeeks) : null,
-        fridge: str(t.fridge, 30), out: valid(t.out) ? t.out : null,
+        fridge: safeId(t.fridge, ''), out: valid(t.out) ? t.out : null,
         weighs: (Array.isArray(t.weighs) ? t.weighs : []).filter(function(w){ return w && valid(w.d) && +w.g > 0 && +w.g < 100000; }).slice(-500)
           .map(function(w){ return {d: w.d, g: +w.g, urine: !!w.urine, note: str(w.note, 200)}; })});
     });
@@ -658,7 +659,9 @@ function todayISO(){ var d = new Date(); return d.getFullYear() + '-' + pad(d.ge
 var TODAY = todayISO();
 /* a tab left open for days: "today" moves on when the page comes back to the front */
 function refreshToday(){ var t = todayISO(); if(t === TODAY) return false; TODAY = t; return true; }
-['visibilitychange', 'focus', 'pageshow'].forEach(function(n){ window.addEventListener(n, function(){ if(document.visibilityState !== 'hidden' && refreshToday() && !typing() && !document.querySelector('dialog[open]')){ HUSH = true; try{ renderAll(); }finally{ HUSH = false; } } }); });
+function onDayReturn(){ if(document.visibilityState !== 'hidden' && refreshToday() && !typing() && !document.querySelector('dialog[open]')){ HUSH = true; try{ renderAll(); }finally{ HUSH = false; } } }
+document.addEventListener('visibilitychange', onDayReturn);
+['focus', 'pageshow'].forEach(function(n){ window.addEventListener(n, onDayReturn); });
 function dt(s){ return new Date(s + 'T00:00:00Z'); }
 function fmt(s, withYear){ if(!HL.valid(s)) return ''; var o = {month:'short', day:'numeric', timeZone:'UTC'}; if(withYear || s.slice(0, 4) !== TODAY.slice(0, 4)) o.year = 'numeric'; return dt(s).toLocaleDateString('en-US', o); }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -671,8 +674,8 @@ var seq = 0; function uid(p){ return p + Date.now().toString(36) + (seq++).toStr
 var toastT = null;
 function say(t, undo){
   var el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toastT);
-  if(undo){ var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Undo'; b.onclick = function(){ undo(); el.style.display = 'none'; }; el.appendChild(b); }
-  toastT = setTimeout(function(){ el.style.display = 'none'; }, undo ? 7000 : 3600);
+  if(undo){ var b = document.createElement('button'); b.type = 'button'; b.textContent = 'Undo'; b.onclick = function(){ clearTimeout(toastT); el.textContent = ''; el.style.display = 'none'; undo(); }; el.appendChild(b); }
+  toastT = setTimeout(function(){ el.textContent = ''; el.style.display = 'none'; }, undo ? 7000 : 3600);
 }
 
 /* temperatures are stored in °C; shown and typed in the chosen unit */
@@ -815,7 +818,8 @@ function chartSVG(t, a){
   if(a.slope !== undefined && a.slope < 0){ var lr = a.rows[a.rows.length - 1]; var x2 = endD, y2 = lr.g + a.slope * (x2 - lr.days); s += '<line x1="' + X(lr.days) + '" y1="' + Y(lr.g) + '" x2="' + X(x2) + '" y2="' + Y(y2) + '" stroke="#10201d" stroke-width="1" stroke-dasharray="2 4"/>'; }
   /* axes */
   s += '<line x1="' + L + '" y1="' + (H - B) + '" x2="' + (W - R) + '" y2="' + (H - B) + '" stroke="#10201d"/>';
-  for(var wk = 0; wk * 7 <= endD; wk += (endD > 100 ? 4 : 2)){ var xx = X(wk * 7); s += '<text x="' + xx + '" y="' + (H - B + 16) + '" text-anchor="middle">' + (wk === 0 ? 'in' : 'wk ' + wk) + '</text>'; }
+  var wkStep = endD <= 100 ? 2 : endD <= 200 ? 4 : Math.max(4, Math.ceil(endD / 7 / 10));
+  for(var wk = 0; wk * 7 <= endD; wk += wkStep){ var xx = X(wk * 7); s += '<text x="' + xx + '" y="' + (H - B + 16) + '" text-anchor="middle">' + (wk === 0 ? 'in' : 'wk ' + wk) + '</text>'; }
   s += '<text x="' + (L - 6) + '" y="' + (Y(w0) + 4) + '" text-anchor="end">' + HL.round(w0, 0) + '</text>';
   var pts = [[0, w0]].concat(a.rows.map(function(r){ return [r.days, r.g]; }));
   s += '<polyline fill="none" stroke="#10201d" stroke-width="2.2" points="' + pts.map(function(p){ return X(p[0]) + ',' + Y(p[1]); }).join(' ') + '"/>';
@@ -1049,7 +1053,7 @@ function sheet(id){
   h += '<p>Into the fridge ' + fmt(t.inDate, true) + ' at <b>' + g(t.w0) + '</b>' + (a.wake ? '; planned wake ' + fmt(a.wake, true) + ' (' + a.weeks + ' weeks)' : '') + (a.woke ? '; <b>woke ' + fmt(a.woke, true) + '</b>' : '') + '. Printed ' + fmt(TODAY, true) + '. Scale reads to ' + g(S.step) + '.</p>';
   if(a.last) h += '<p>Latest weigh-in ' + fmt(a.last.d, true) + ': <b>' + g(a.last.g) + '</b>, ' + (a.last.lossG >= 0 ? 'lost ' + g(a.last.lossG) + ' (' + pct(a.last.lossPct, 2) + ')' : 'gained ' + g(-a.last.lossG)) + ' in ' + days(a.last.days) + (a.pace !== null ? '; fitted pace ' + pct(a.pace, 2) + ' of start weight a month' : '') + '.</p>';
   h += verdictHTML(t, a).replace(/<div class="verdict[^"]*">/, '<div style="border:1px solid #000;padding:6px">');
-  SHEET_W = true; h += chartSVG(t, a); SHEET_W = false;
+  SHEET_W = true; try{ h += chartSVG(t, a); }finally{ SHEET_W = false; }
   h += '<table><thead><tr><th scope="col">Date</th><th scope="col">Days in</th><th scope="col">Grams</th><th scope="col">Lost</th><th scope="col">Lost %</th><th scope="col">1%/month allows</th><th scope="col">Urine</th></tr></thead><tbody><tr><td>' + fmt(t.inDate, true) + '</td><td>0</td><td>' + g(t.w0) + '</td><td></td><td></td><td></td><td></td></tr>';
   a.rows.forEach(function(r){ h += '<tr><td>' + fmt(r.d, true) + '</td><td>' + r.days + '</td><td>' + g(r.g) + '</td><td>' + g(r.lossG) + '</td><td>' + pct(r.lossPct, 2) + '</td><td>' + g(r.allowedG) + '</td><td>' + (r.urine ? 'yes' : '') + '</td></tr>'; });
   h += '</tbody></table>';
@@ -1086,6 +1090,7 @@ function runImp(){
   f.temps = Object.keys(have).sort().map(function(k){ return have[k]; });
   started(); logged(); save(); track('logger-import'); renderAll();
   $('impMsg').innerHTML = '<p class="ok" style="color:var(--green);font-weight:700">Read ' + p.rows.toLocaleString('en-US') + ' readings from "' + esc(p.col) + '" (' + (p.unit === 'F' ? '°F' : '°C') + (IMP.unit && !/°|℃|℉|celsius|fahrenheit/i.test(p.col) ? ', as you said' : '') + '): ' + p.days.length + ' days, ' + added + ' new' + (replaced ? ', ' + replaced + ' replaced' : '') + '.' + (p.skipped ? ' Skipped ' + p.skipped + ' lines without a date or number.' : '') + '</p>';
+  impText = null; IMP = {};
 }
 
 /* ---------- Pro unlock ---------- */
@@ -1120,7 +1125,7 @@ function unlock(){
 function download(name, text, type){
   var blob = new Blob([text], {type:type}), a = document.createElement('a');
   a.href = URL.createObjectURL(blob); a.download = name; a.textContent = name; a.style.display = 'none'; a.setAttribute('aria-hidden', 'true'); a.tabIndex = -1; document.body.appendChild(a); a.click();
-  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 2000);
 }
 function copyText(text, okMsg){
   function fallback(){ var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); say(okMsg); }catch(e){ say('Copy failed. The link is ' + text); } document.body.removeChild(ta); }
@@ -1169,7 +1174,9 @@ $('impFile').addEventListener('change', function(){
 [].forEach.call(document.querySelectorAll('[data-order]'), function(b){ b.addEventListener('click', function(){ if(impText){ IMP.order = b.getAttribute('data-order'); runImp(); } }); });
 [].forEach.call(document.querySelectorAll('[data-unit]'), function(b){ b.addEventListener('click', function(){ if(impText){ IMP.unit = b.getAttribute('data-unit'); runImp(); } }); });
 $('impCols').addEventListener('click', function(e){ var b = e.target.closest('[data-col]'); if(b && impText){ IMP.col = +b.getAttribute('data-col'); runImp(); } });
-$('impClose').addEventListener('click', function(){ var d = $('imp'); if(d.close) try{ d.close(); }catch(e){} d.removeAttribute('open'); });
+function clearImp(){ impText = null; impTarget = null; IMP = {}; }
+$('impClose').addEventListener('click', function(){ var d = $('imp'); if(d.close) try{ d.close(); }catch(e){} d.removeAttribute('open'); clearImp(); });
+$('imp').addEventListener('close', clearImp);
 $('btnShare').addEventListener('click', function(){ copyText(shareLink(), 'Link copied. Paste it into a message or email.'); track('share-copy'); uExport(true); });
 function backup(){ refreshToday(); track('backup'); uExport(false); if(!S.example){ S.lastBackup = TODAY; save(); } download('hibernation-log-backup-' + TODAY + '.json', JSON.stringify(S, null, 1), 'application/json'); renderBackup(); }
 $('btnBackup').addEventListener('click', backup);
@@ -1198,14 +1205,16 @@ function adoptOther(){ var st = HL.clean(lsGet(KEY, null)); if(st){ S = st; } PR
 var lastNarrow = (window.innerWidth || 800) < 600;
 window.addEventListener('resize', function(){ var n = (window.innerWidth || 800) < 600; if(n !== lastNarrow && !typing()){ lastNarrow = n; HUSH = true; try{ renderAll(); }finally{ HUSH = false; } } });
 window.addEventListener('storage', function(e){ if(e.key === KEY || e.key === PROKEY || e.key === null) adoptOther(); });
-document.addEventListener('focusout', function(){ setTimeout(function(){ if(PENDING && !typing() && !$('ed').open){ PENDING = false; renderAll(); } }, 0); });
+document.addEventListener('focusout', function(){ if(!PENDING) return; setTimeout(function(){ if(PENDING && !typing() && !$('ed').open){ PENDING = false; renderAll(); } }, 0); });
 
-if(!lsSet('hls.probe', 1)){ SAVE_OK = false; $('noSave').classList.remove('hide'); }
+if(!(function(){ try{ localStorage.setItem('hls.probe', '1'); localStorage.removeItem('hls.probe'); return true; }catch(e){ return false; } })()){ SAVE_OK = false; $('noSave').classList.remove('hide'); }
 var INAPP = /FBAN|FBAV|Instagram|Line\/|; wv\)/.test(navigator.userAgent || '');
 if(INAPP){ track('inapp'); $('noSave').querySelector('span').textContent = 'You opened this inside an app (Facebook, Instagram…). Its browser may not keep your log: open the page in Safari or Chrome (menu ⋯ → Open in browser) before you start.'; $('noSave').classList.remove('hide'); }
 renderAll(); recheckPro();
 var AUTO_SCROLL = 0;
-try{ var seenPro = false; new IntersectionObserver(function(es){ es.forEach(function(x){ if(x.isIntersecting && !seenPro && !isPro() && Date.now() - AUTO_SCROLL > 1500 && document.visibilityState === 'visible'){ seenPro = true; track('pro-view'); } }); }, {threshold: 0.5}).observe($('proSec')); }catch(e){}
+try{ var seenPro = false, proObs = null;
+  if(!isPro()){ proObs = new IntersectionObserver(function(es){ es.forEach(function(x){ if(isPro()){ if(proObs){ proObs.disconnect(); proObs = null; } return; } if(x.isIntersecting && !seenPro && Date.now() - AUTO_SCROLL > 1500 && document.visibilityState === 'visible'){ seenPro = true; track('pro-view'); if(proObs){ proObs.disconnect(); proObs = null; } } }); }, {threshold: 0.5}); proObs.observe($('proSec')); }
+}catch(e){}
 if(GC_CODE){ var gs = document.createElement('script'); gs.async = true; gs.onload = function(){ if(!GC_READY) GC_READY = Date.now(); }; gs.src = '//gc.zgo.at/count.js'; gs.setAttribute('data-goatcounter', 'https://' + GC_CODE + '.goatcounter.com/count'); if(SELFTEST) gs.setAttribute('data-goatcounter-settings', '{"no_onload": true}'); document.head.appendChild(gs); }   // self-test: no pageview, so /hibernation-log visits stay real
 (function(){
   var q = new URLSearchParams(location.search);
