@@ -29,12 +29,18 @@ html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--frost);color:var(--ink);font:16px/1.5 var(--body)}
 a{color:var(--ice)}
 button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+.skip-link{position:absolute;left:-9999px;top:8px;z-index:100;background:var(--ink);color:#fbfdfc;padding:10px 16px;border-radius:10px;font-weight:700;text-decoration:none}
+.skip-link:focus-visible{left:12px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.sr-only:focus-visible + label{outline:3px solid var(--ice);outline-offset:2px}
 .wrap{max-width:1040px;margin:0 auto;padding:0 16px}
 .hide{display:none!important}
-header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 4px}
-.brand{font:800 20px/1 var(--disp);letter-spacing:-.01em;display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0 4px}
+.brand{font:800 20px/1 var(--disp);letter-spacing:-.01em;display:flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);text-decoration:none}
 .brand svg{flex:none}
-header.top nav a{font-weight:600;text-decoration:none;color:var(--ink);border:1.5px solid var(--ink);border-radius:999px;padding:5px 12px;font-size:14px}
+header.top nav a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;font-weight:600;text-decoration:none;color:var(--ink);border:1.5px solid var(--ink);border-radius:999px;padding:6px 16px;font-size:14px}
+header.top nav a:hover{background:var(--ink);color:#fbfdfc}
 .hero{padding:18px 0 10px;display:grid;grid-template-columns:1.4fr 1fr;gap:28px;align-items:end}
 h1{font:800 clamp(30px,5.2vw,52px)/1.02 var(--disp);letter-spacing:-.02em;margin:0}
 .hero p{margin:12px 0 0;font-size:17px;max-width:36em}
@@ -43,12 +49,13 @@ h1{font:800 clamp(30px,5.2vw,52px)/1.02 var(--disp);letter-spacing:-.02em;margin
 .rule .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 h2{font:700 24px/1.15 var(--disp);margin:0}
 h3{font:700 18px/1.2 var(--disp);margin:0}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid var(--ink);background:var(--ink);color:#fbfdfc;border-radius:10px;padding:9px 15px;font-weight:650;cursor:pointer;text-decoration:none;min-height:42px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid var(--ink);background:var(--ink);color:#fbfdfc;border-radius:10px;padding:9px 15px;font-weight:650;cursor:pointer;text-decoration:none;min-height:44px;transition:background-color .12s ease,border-color .12s ease}
+.btn:hover{background:#1b3530;border-color:#1b3530}
 .btn.ghost{background:transparent;color:var(--ink)}
-.btn.small{padding:5px 11px;min-height:34px;font-size:14px}
-.btn:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+.btn.ghost:hover{background:var(--frost);color:var(--ink);border-color:var(--ink)}
+.btn.small{padding:8px 13px;min-height:44px;font-size:14px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-input[type=text],input[type=number],input[type=date],input[type=email],select,textarea{border:1.5px solid var(--line2);border-radius:9px;background:#fff;padding:8px 10px;min-height:42px;width:100%}
+input[type=text],input[type=number],input[type=date],input[type=email],select,textarea{border:1.5px solid var(--line2);border-radius:9px;background:#fff;padding:8px 10px;min-height:44px;width:100%}
 label.f{display:block;font-weight:650;font-size:14px;margin:0 0 4px}
 .example{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--shellbg);border:1.5px solid var(--shell);border-radius:var(--r);padding:12px 14px;margin:14px 0 4px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start;margin-top:14px}
@@ -66,45 +73,51 @@ label.f{display:block;font-weight:650;font-size:14px;margin:0 0 4px}
 .nums div{border-top:1.5px solid var(--ink);padding-top:6px}
 .nums b{font:800 26px/1.05 var(--disp);display:block;font-variant-numeric:tabular-nums}
 .nums span{font-size:13px}
-.limits{font-size:13px;color:var(--ink);opacity:.85;margin:4px 0 8px}
+.limits{font-size:13px;color:#233d38;margin:4px 0 8px}
 .verdict{border-radius:10px;padding:10px 12px;margin:10px 0;border:1.5px solid;font-size:15px}
 .verdict p{margin:0}.verdict p+p{margin-top:6px}
 .chart{width:100%;height:auto;display:block;margin:8px 0 2px}
 .chart text{font:12px var(--body);fill:var(--ink)}
 .addw{display:grid;grid-template-columns:150px 120px 1fr auto;gap:8px;align-items:end;margin-top:10px;background:var(--icebg);border-radius:10px;padding:10px}
-.addw .ck{display:flex;gap:6px;align-items:center;font-size:14px;font-weight:600;min-height:42px}
-.addw .ck input{width:20px;height:20px}
+.addw .ck{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:600;min-height:44px;cursor:pointer}
+.addw .ck input{width:20px;height:20px;flex:none}
 table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
 td,th{white-space:nowrap}
 .tw{overflow-x:auto}
 th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line)}
 th{font-weight:700;border-bottom:1.5px solid var(--ink)}
 td.n,th.n{text-align:right}
-.x{border:0;background:none;cursor:pointer;font-size:18px;line-height:1;padding:2px 6px;color:var(--ink)}
-details summary{cursor:pointer;font-weight:650;margin-top:10px}
+.x{border:0;background:none;cursor:pointer;font-size:20px;line-height:1;min-width:44px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;color:var(--ink)}
+.x:hover{background:var(--redbg);color:var(--red)}
+details summary{cursor:pointer;font-weight:650;margin-top:6px;padding:10px 0;min-height:44px;line-height:1.3}
 .strip{width:100%;height:auto;display:block}
 .strip text{font:11px var(--body);fill:var(--ink)}
 .side .card{padding:14px}
+.side .card h2{font:700 18px/1.2 var(--disp);margin:0}
 .addt{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;align-items:end}
 .addt .btn{grid-column:1/-1}
 .set{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .unit{display:inline-flex;border:1.5px solid var(--ink);border-radius:9px;overflow:hidden}
-.unit button{border:0;background:#fff;padding:7px 14px;font-weight:700;cursor:pointer}
+.unit button{border:0;background:#fff;padding:7px 14px;min-height:44px;min-width:48px;font-weight:700;cursor:pointer}
 .unit button[aria-pressed=true]{background:var(--ink);color:#fbfdfc}
-#proSec{background:var(--ink);color:#fbfdfc;border-radius:var(--r);padding:22px;margin:6px 0 22px}
+#proSec{background:var(--ink);color:#fbfdfc;border-radius:var(--r);padding:24px;margin:6px 0 22px}
+#proSec :focus-visible{outline-color:var(--shellbg)}
 #proSec h2{color:#fbfdfc}
-#proSec ul{margin:8px 0 14px;padding-left:20px}
-#proSec .btn{background:var(--shellbg);color:var(--ink);border-color:var(--shellbg)}
-#proSec .btn.ghost{background:transparent;color:#fbfdfc;border-color:#fbfdfc}
+#proSec ul{margin:10px 0 16px;padding-left:20px;display:grid;gap:6px}
+#proSec .btn{background:var(--shellbg);color:var(--ink);border-color:var(--shellbg);min-height:48px;padding:10px 18px}
+#proSec .btn:hover{background:#eedbb7;border-color:#eedbb7}
+#proSec .btn.ghost{background:transparent;color:#fbfdfc;border-color:#fbfdfc;min-height:44px}
+#proSec .btn.ghost:hover{background:rgba(251,253,252,.12);color:#fbfdfc;border-color:#fbfdfc}
+#proSec .pro-unlock{margin-top:16px;padding-top:14px;border-top:1px solid rgba(251,253,252,.28)}
 #proSec input{color:var(--ink)}
 #proSec .ok{color:#bff0cf;font-weight:700}
 #proSec .err{color:#ffb4a3}
 .share{border:1.5px dashed var(--ink);border-radius:var(--r);padding:14px;margin:0 0 22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .share p{margin:0;max-width:40em}
 footer{border-top:1.5px solid var(--line2);padding:18px 0 40px;font-size:14px}
-footer h3{font-size:16px;margin:16px 0 4px}
+footer h2,footer h3{font-size:16px;margin:16px 0 4px}
 footer ol{margin:4px 0 0;padding-left:20px}
-#toast button{margin-left:10px;background:#fbfdfc;color:var(--ink);border:0;border-radius:7px;padding:3px 10px;font-weight:700;cursor:pointer}
+#toast button{margin-left:10px;background:#fbfdfc;color:var(--ink);border:0;border-radius:7px;padding:6px 12px;min-height:36px;font-weight:700;cursor:pointer}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fbfdfc;padding:10px 16px;border-radius:10px;display:none;z-index:50;max-width:92vw;font-weight:600}
 dialog{border:1.5px solid var(--ink);border-radius:var(--r);padding:18px;max-width:520px;width:calc(100% - 32px);background:var(--card);color:var(--ink)}
 dialog::backdrop{background:rgba(16,32,29,.45)}
@@ -118,8 +131,10 @@ dialog .fields .w{grid-column:1/-1}
 }
 @media (max-width:560px){
   .addw{grid-template-columns:1fr 1fr}
-  .addw .ck{grid-column:1/-1;min-height:30px}
+  .addw .ck{grid-column:1/-1;min-height:44px}
   .addw .btn{grid-column:1/-1}
+  .addt{grid-template-columns:1fr 1fr}
+  .addt > div:first-child{grid-column:1/-1}
   .nums b{font-size:19px}
   table{font-size:13px}
   th,td{padding:6px 3px}
@@ -138,12 +153,14 @@ dialog .fields .w{grid-column:1/-1}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <div class="wrap">
 <header class="top">
   <a class="brand" href="./"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><ellipse cx="15" cy="17" rx="12" ry="9" fill="#8a5a14"/><path d="M8 17l4-5h6l4 5-4 5h-6z" fill="#f6ead3"/><circle cx="27" cy="13" r="2.4" fill="#8a5a14"/></svg>Hibernation Log</a>
-  <nav><a href="#proSec">Pro</a></nav>
+  <nav aria-label="Primary"><a href="#proSec">Pro</a></nav>
 </header>
 
+<main id="main-content">
 <section class="hero">
   <div>
     <h1>Weigh your tortoise, type the grams, see if it's on track.</h1>
@@ -162,11 +179,11 @@ dialog .fields .w{grid-column:1/-1}
 <div class="example hide" id="bkBar" style="background:var(--icebg);border-color:var(--ice)"><span id="bkText"></span><button class="btn" id="btnBackup2">Save a backup file</button></div>
 
 <div class="grid">
-  <main id="torts" aria-live="polite"></main>
-  <aside class="side">
+  <div id="torts"></div>
+  <aside class="side" aria-label="Fridge log and settings">
     <div id="fridges"></div>
     <div class="card" id="setCard">
-      <h3>Settings</h3>
+      <h2>Settings</h2>
       <div class="row" style="margin-top:10px;justify-content:space-between">
         <span style="font-weight:650">Temperatures in</span>
         <span class="unit" role="group" aria-label="Temperature unit"><button type="button" id="uC" aria-pressed="true">°C</button><button type="button" id="uF" aria-pressed="false">°F</button></span>
@@ -192,10 +209,12 @@ dialog .fields .w{grid-column:1/-1}
   <div id="proState"></div>
   <div id="proBuy">
     <div class="row"><a class="btn" id="btnBuy" href="#" target="_blank" rel="noopener noreferrer">Get Pro: first month free</a><span>Then <span class="pp">$3</span> a month. Cancel any time on Whop; cancel in the first month and you pay nothing.</span></div>
-    <p style="margin:8px 0 12px;font-size:14px">Secure checkout by Whop, a payment company. Card, Apple Pay or PayPal. 30-day refunds, no account needed.</p>
-    <label for="proKey"><b>Got a code from a club, rescue or newsletter? Type it here. Already bought? Enter the email you paid with.</b></label>
-    <div class="row" style="margin-top:6px"><input type="text" id="proKey" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com or gift code" style="flex:1 1 220px"><button class="btn ghost" id="btnUnlock">Unlock Pro</button></div>
-    <div id="proMsg" style="margin-top:6px"></div>
+    <p style="margin:8px 0 0;font-size:14px">Secure checkout by Whop, a payment company. Card, Apple Pay or PayPal. 30-day refunds, no account needed.</p>
+    <div class="pro-unlock">
+      <label for="proKey"><b>Got a code from a club, rescue or newsletter? Type it here. Already bought? Enter the email you paid with.</b></label>
+      <div class="row" style="margin-top:6px"><input type="text" id="proKey" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com or gift code" style="flex:1 1 220px"><button class="btn ghost" id="btnUnlock">Unlock Pro</button></div>
+      <div id="proMsg" aria-live="polite" style="margin-top:6px"></div>
+    </div>
   </div>
 </section>
 
@@ -203,13 +222,14 @@ dialog .fields .w{grid-column:1/-1}
   <p><b>Know someone with a tortoise in the fridge this winter?</b> Send them the page. Their log stays in their own browser.</p>
   <button class="btn small ghost" id="btnShare">Copy a link to send them</button>
 </section>
+</main>
 
 <footer>
   <div class="row" style="justify-content:space-between">
-    <div class="row"><button class="btn small ghost" id="btnBackup">Save a backup file</button><label class="btn small ghost" for="fileIn" style="cursor:pointer">Load a backup</label><input type="file" id="fileIn" accept=".json,application/json" class="hide"></div>
+    <div class="row"><button class="btn small ghost" id="btnBackup">Save a backup file</button><input type="file" id="fileIn" accept=".json,application/json" class="sr-only"><label class="btn small ghost" for="fileIn" style="cursor:pointer">Load a backup</label></div>
     <span>Your weights and readings never leave this browser. The page counts anonymous visits and button presses (GoatCounter, no cookies).</span>
   </div>
-  <h3>Where the numbers come from</h3>
+  <h2>Where the numbers come from</h2>
   <ol>
     <li>Weight: "make sure weight loss does not exceed one per cent of body weight per month" and "No tortoise should lose more than eight to 10 per cent of its body weight during hibernation"; a tortoise that urinates "should be woken". William Lewis, British Veterinary Nursing Association (<a href="https://bvna.org.uk/blog/hibernating-tortoises-navigating-the-pitfalls-by-william-lewis" rel="noopener">BVNA</a>).</li>
     <li>Fridge: "a stable temperature of 5 Celsius, or 40 °F ... no more than a +/- variation of 2 degrees" (<a href="https://www.tortoisetrust.org/articles/Refrigerator.htm" rel="noopener">Tortoise Trust</a>). Below 0°C "may lead to blindness"; much above 10°C means weight loss and toxins (BVNA). This log turns red at 1°C so there is a degree in hand.</li>
@@ -218,7 +238,7 @@ dialog .fields .w{grid-column:1/-1}
 <p class="sb-contact" style="margin:10px 0 0;font-size:14px">Questions or refunds: <a href="mailto:sam@samsbench.com">sam@samsbench.com</a> · <a href="https://samsbench.com/privacy/">Privacy</a> · <a href="https://samsbench.com/terms/">Terms</a> · <a href="https://samsbench.com/refund/">Refunds (30 days)</a></p></footer>
 </div>
 
-<dialog id="ed">
+<dialog id="ed" aria-labelledby="edTitle">
   <form id="edForm" method="dialog">
     <h2 id="edTitle">Your tortoise</h2>
     <div class="fields">
@@ -231,7 +251,7 @@ dialog .fields .w{grid-column:1/-1}
       <div><label class="f" for="fOut">Woke up on <span style="font-weight:400">(leave empty while asleep)</span></label><input type="date" id="fOut"></div>
       <p class="w" style="margin:0;font-size:14px">Use the weight on the day it goes into the fridge, after the wind-down fast and the last bath. Every percentage is worked out from this number.</p>
     </div>
-    <div id="edMsg" class="err"></div>
+    <div id="edMsg" class="err" aria-live="polite"></div>
     <div class="row" style="justify-content:space-between">
       <button type="button" class="btn small ghost" id="btnDel">Delete tortoise</button>
       <div class="row"><button type="button" class="btn ghost" id="btnCancel">Cancel</button><button type="submit" class="btn" id="btnSave">Save</button></div>
@@ -240,20 +260,20 @@ dialog .fields .w{grid-column:1/-1}
 </dialog>
 <datalist id="spList"><option value="Hermann's"><option value="Horsfield (Russian)"><option value="Spur-thighed (Greek)"><option value="Marginated"></datalist>
 
-<dialog id="imp">
-  <h2>Read a thermometer file</h2>
+<dialog id="imp" aria-labelledby="impTitle">
+  <h2 id="impTitle">Read a thermometer file</h2>
   <p style="margin:8px 0">Export the readings from your thermometer's app as CSV (Govee, SensorPush, Inkbird, ThermoPro and most others can), then pick the file. Each day becomes one low and one high.</p>
   <div class="row"><label class="f" for="impFridge" style="margin:0">Into</label><select id="impFridge" style="width:auto"></select></div>
-  <div class="row" style="margin-top:10px"><label class="btn" for="impFile" style="cursor:pointer">Choose file</label><input type="file" id="impFile" accept=".csv,.txt,text/csv" class="hide"></div>
+  <div class="row" style="margin-top:10px"><input type="file" id="impFile" accept=".csv,.txt,text/csv" class="sr-only"><label class="btn" for="impFile" style="cursor:pointer">Choose file</label></div>
   <div id="impUnit" class="hide" style="margin-top:10px"><p style="margin:0 0 6px"><b>The file doesn't say. Are these °C or °F?</b></p><div class="row"><button type="button" class="btn small ghost" data-unit="C">°C</button><button type="button" class="btn small ghost" data-unit="F">°F</button></div></div>
   <div id="impCol" class="hide" style="margin-top:10px"><p style="margin:0 0 6px"><b>This file has more than one temperature. Which one is inside the fridge?</b></p><div class="row" id="impCols"></div></div>
   <div id="impOrder" class="hide" style="margin-top:10px"><p style="margin:0 0 6px"><b>Dates like 01/02 in this file. Which comes first?</b></p><div class="row"><button type="button" class="btn small ghost" data-order="dmy">Day (01/02 = 1 Feb)</button><button type="button" class="btn small ghost" data-order="mdy">Month (01/02 = Jan 2)</button></div></div>
-  <div id="impMsg" style="margin-top:10px"></div>
+  <div id="impMsg" aria-live="polite" style="margin-top:10px"></div>
   <div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" class="btn ghost" id="impClose">Close</button></div>
 </dialog>
 
 <div id="sheet"></div>
-<div id="toast" role="status"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 /*CORE-START*/
@@ -855,7 +875,7 @@ function tortHTML(t){
     h += '<button class="btn" type="submit">Add weigh-in</button></form>';
   }
   if(a.rows.length){
-    h += '<details' + (a.rows.length <= 6 ? ' open' : '') + '><summary>' + a.rows.length + ' weigh-in' + (a.rows.length === 1 ? '' : 's') + '</summary><div class="tw"><table><thead><tr><th>Date</th><th class="n">Grams</th><th class="n">Lost</th><th class="n">Allowed loss</th><th></th><th></th></tr></thead><tbody>';
+    h += '<details' + (a.rows.length <= 6 ? ' open' : '') + '><summary>' + a.rows.length + ' weigh-in' + (a.rows.length === 1 ? '' : 's') + '</summary><div class="tw"><table><thead><tr><th scope="col">Date</th><th scope="col" class="n">Grams</th><th scope="col" class="n">Lost</th><th scope="col" class="n">Allowed loss</th><th scope="col"><span class="sr-only">Status</span></th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>';
     h += '<tr><td>' + fmt(t.inDate) + ' (in)</td><td class="n">' + g(t.w0) + '</td><td class="n">–</td><td class="n">–</td><td></td><td></td></tr>';
     a.rows.forEach(function(r){
       var tag = r.urine ? 'urine' : r.state === 'ok' ? '' : r.why === 'pace' ? 'fast' : r.why === 'paceearly' ? 'early loss' : r.why === 'gain' ? 'gain?' : r.why === 'total8' ? '≥8%' : r.why === 'total10' ? '≥10%' : '';
@@ -870,7 +890,7 @@ function fridgeHTML(f){
   var rows = f.temps.slice().sort(function(a, b){ return a.d < b.d ? -1 : 1; }), last = rows[rows.length - 1];
   var st = last ? HL.tempState(last.min, last.max, S.band) : {state:'none'};
   var wk = HL.tempSummary(f.temps, S.band, HL.addDays(TODAY, -6), TODAY);
-  var h = '<div class="card' + (f.ex ? ' ex' : '') + '"><div class="thead"><h3>' + esc(f.name || 'Fridge') + '</h3>' + (S.fridges.length > 1 || isPro() ? '<button class="btn small ghost" data-fren="' + esc(f.id) + '">Rename</button>' : '') + '</div>';
+  var h = '<div class="card' + (f.ex ? ' ex' : '') + '"><div class="thead"><h2>' + esc(f.name || 'Fridge') + '</h2>' + (S.fridges.length > 1 || isPro() ? '<button class="btn small ghost" data-fren="' + esc(f.id) + '">Rename</button>' : '') + '</div>';
   if(last){
     h += '<div class="verdict s-' + st.state + '"><p><b>' + fmt(last.d) + ': ' + tShow(st.lo) + (st.hi !== st.lo ? ' to ' + tShow(st.hi) : '') + '.</b> ' + TWHY[st.why] + '</p>' + (wk.days ? '<p>Last 7 days: ' + wk.ok + ' of ' + wk.days + ' logged days inside ' + tShow(S.band.lo) + '–' + tShow(S.band.hi) + '.</p>' : '') + '</div>';
     h += stripSVG(f);
@@ -881,7 +901,7 @@ function fridgeHTML(f){
   h += '<button class="btn" type="submit">Add reading</button></form>';
   h += '<div class="row" style="margin-top:8px"><button class="btn small ghost" data-import="' + esc(f.id) + '">' + (isPro() || f.ex ? 'Read a thermometer file' : 'Read a thermometer file (Pro)') + '</button>' + (rows.length ? '<button class="btn small ghost" data-csvf="' + esc(f.id) + '">Download CSV</button>' : '') + '</div>';
   if(rows.length){
-    h += '<details><summary>' + rows.length + ' day' + (rows.length === 1 ? '' : 's') + ' logged</summary><div class="tw"><table><thead><tr><th>Day</th><th class="n">Low</th><th class="n">High</th><th></th></tr></thead><tbody>';
+    h += '<details><summary>' + rows.length + ' day' + (rows.length === 1 ? '' : 's') + ' logged</summary><div class="tw"><table><thead><tr><th scope="col">Day</th><th scope="col" class="n">Low</th><th scope="col" class="n">High</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead><tbody>';
     rows.slice().reverse().slice(0, 60).forEach(function(r){ var x = HL.tempState(r.min, r.max, S.band); h += '<tr><td>' + fmt(r.d) + '</td><td class="n">' + tShow(r.min) + '</td><td class="n">' + tShow(r.max) + '</td><td><button class="x" title="Delete" aria-label="Delete reading of ' + fmt(r.d) + '" data-delt="' + esc(f.id) + '|' + r.d + '">×</button>' + (x.state !== 'ok' ? ' <span class="chip s-' + x.state + '">' + x.why + '</span>' : '') + '</td></tr>'; });
     h += '</tbody></table></div></details>';
   }
@@ -1029,7 +1049,7 @@ function sheet(id){
   if(a.last) h += '<p>Latest weigh-in ' + fmt(a.last.d, true) + ': <b>' + g(a.last.g) + '</b>, ' + (a.last.lossG >= 0 ? 'lost ' + g(a.last.lossG) + ' (' + pct(a.last.lossPct, 2) + ')' : 'gained ' + g(-a.last.lossG)) + ' in ' + days(a.last.days) + (a.pace !== null ? '; fitted pace ' + pct(a.pace, 2) + ' of start weight a month' : '') + '.</p>';
   h += verdictHTML(t, a).replace(/<div class="verdict[^"]*">/, '<div style="border:1px solid #000;padding:6px">');
   SHEET_W = true; h += chartSVG(t, a); SHEET_W = false;
-  h += '<table><thead><tr><th>Date</th><th>Days in</th><th>Grams</th><th>Lost</th><th>Lost %</th><th>1%/month allows</th><th>Urine</th></tr></thead><tbody><tr><td>' + fmt(t.inDate, true) + '</td><td>0</td><td>' + g(t.w0) + '</td><td></td><td></td><td></td><td></td></tr>';
+  h += '<table><thead><tr><th scope="col">Date</th><th scope="col">Days in</th><th scope="col">Grams</th><th scope="col">Lost</th><th scope="col">Lost %</th><th scope="col">1%/month allows</th><th scope="col">Urine</th></tr></thead><tbody><tr><td>' + fmt(t.inDate, true) + '</td><td>0</td><td>' + g(t.w0) + '</td><td></td><td></td><td></td><td></td></tr>';
   a.rows.forEach(function(r){ h += '<tr><td>' + fmt(r.d, true) + '</td><td>' + r.days + '</td><td>' + g(r.g) + '</td><td>' + g(r.lossG) + '</td><td>' + pct(r.lossPct, 2) + '</td><td>' + g(r.allowedG) + '</td><td>' + (r.urine ? 'yes' : '') + '</td></tr>'; });
   h += '</tbody></table>';
   h += '<h2 style="font-size:15px;margin-top:12px">' + esc(f.name || 'Fridge') + ', ' + fmt(t.inDate) + ' to ' + fmt(a.woke || TODAY) + '</h2>';
