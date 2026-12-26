@@ -147,7 +147,8 @@ dialog .fields .w{grid-column:1/-1}
   body.sheeting > *:not(#sheet){display:none!important}
   body.sheeting #sheet{display:block!important;font-size:12px;color:#000}
   #sheet h1{font-size:22px}
-  #sheet table{font-size:11px}
+  #sheet table{font-size:11px;width:100%}
+  #sheet th,#sheet td{white-space:normal;padding:4px 3px}
   #sheet .pb{page-break-before:always}
 }
 </style>
@@ -1118,7 +1119,7 @@ function unlock(){
 /* ---------- files ---------- */
 function download(name, text, type){
   var blob = new Blob([text], {type:type}), a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  a.href = URL.createObjectURL(blob); a.download = name; a.textContent = name; a.style.display = 'none'; a.setAttribute('aria-hidden', 'true'); a.tabIndex = -1; document.body.appendChild(a); a.click();
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
 function copyText(text, okMsg){
