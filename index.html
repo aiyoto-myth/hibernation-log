@@ -12,6 +12,7 @@
 <meta property="og:image" content="https://samsbench.com/hibernation-log/og.png">
 <meta property="og:url" content="https://samsbench.com/hibernation-log/">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cellipse cx='15' cy='17' rx='12' ry='9' fill='%238a5a14'/%3E%3Cpath d='M8 17l4-5h6l4 5-4 5h-6z' fill='%23f6ead3'/%3E%3Ccircle cx='27' cy='13' r='2.4' fill='%238a5a14'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&display=swap" rel="stylesheet">
 <style>
@@ -51,6 +52,7 @@ input[type=text],input[type=number],input[type=date],input[type=email],select,te
 label.f{display:block;font-weight:650;font-size:14px;margin:0 0 4px}
 .example{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--shellbg);border:1.5px solid var(--shell);border-radius:var(--r);padding:12px 14px;margin:14px 0 4px}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start;margin-top:14px}
+.grid > *{min-width:0}
 .card{background:var(--card);border:1.5px solid var(--ink);border-radius:var(--r);padding:16px;margin-bottom:18px}
 .card.ex{border-style:dashed}
 .thead{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
@@ -64,6 +66,7 @@ label.f{display:block;font-weight:650;font-size:14px;margin:0 0 4px}
 .nums div{border-top:1.5px solid var(--ink);padding-top:6px}
 .nums b{font:800 26px/1.05 var(--disp);display:block;font-variant-numeric:tabular-nums}
 .nums span{font-size:13px}
+.limits{font-size:13px;color:var(--ink);opacity:.85;margin:4px 0 8px}
 .verdict{border-radius:10px;padding:10px 12px;margin:10px 0;border:1.5px solid;font-size:15px}
 .verdict p{margin:0}.verdict p+p{margin-top:6px}
 .chart{width:100%;height:auto;display:block;margin:8px 0 2px}
@@ -110,8 +113,8 @@ dialog .fields .w{grid-column:1/-1}
 .err{color:var(--red);font-weight:650}
 #sheet{display:none}
 @media (max-width:860px){
-  .hero{grid-template-columns:1fr}
-  .grid{grid-template-columns:1fr}
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .grid{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:560px){
   .addw{grid-template-columns:1fr 1fr}
@@ -124,7 +127,7 @@ dialog .fields .w{grid-column:1/-1}
 }
 @media print{
   body{background:#fff}
-  header.top,.hero,.example,#proSec,.share,footer,.addw,.addt,.side .btn,#setCard,#btnAddT,.x,#toast,dialog{display:none!important}
+  header.top,.hero,.example,#proSec,.share,footer,.addw,.addt,.side .btn,#setCard,#btnAddT,.x,#toast,dialog,[data-edit],[data-sheet],[data-csvt],[data-csvf]{display:none!important}
   .grid{grid-template-columns:1fr}
   body.sheeting > *:not(#sheet){display:none!important}
   body.sheeting #sheet{display:block!important;font-size:12px;color:#000}
@@ -155,7 +158,7 @@ dialog .fields .w{grid-column:1/-1}
 </section>
 
 <div class="example hide" id="noSave" role="alert" style="background:var(--redbg);border-color:var(--red)"><span>This browser isn't keeping your log (private window or blocked site data). Use "Save a backup file" at the bottom before you close the page.</span></div>
-<div class="example hide" id="exBar"><span><b>This is an example tortoise</b> so you can see what the log does. Your own tortoises replace it.</span><span class="row"><button class="btn" id="btnStart">Start with my tortoise</button><button class="btn ghost" id="btnFridgeOnly">Just the fridge for now</button></span></div>
+<div class="example hide" id="exBar"><span><b>Example tortoise loaded</b> — try adding a test weigh-in or reading below, or replace it with yours.</span><span class="row"><button class="btn" id="btnStart">Start with my tortoise</button><button class="btn ghost" id="btnFridgeOnly">Just the fridge for now</button></span></div>
 <div class="example hide" id="bkBar" style="background:var(--icebg);border-color:var(--ice)"><span id="bkText"></span><button class="btn" id="btnBackup2">Save a backup file</button></div>
 
 <div class="grid">
@@ -188,10 +191,10 @@ dialog .fields .w{grid-column:1/-1}
   </ul>
   <div id="proState"></div>
   <div id="proBuy">
-    <div class="row"><a class="btn" id="btnBuy" href="#" rel="noopener">Get Pro: first month free</a><span>Then <span class="pp">$3</span> a month. Cancel any time on Whop; cancel in the first month and you pay nothing.</span></div>
-    <p style="margin:8px 0 12px;font-size:14px">Secure checkout by Whop, a payment company. Card, Apple Pay or PayPal.</p>
+    <div class="row"><a class="btn" id="btnBuy" href="#" target="_blank" rel="noopener noreferrer">Get Pro: first month free</a><span>Then <span class="pp">$3</span> a month. Cancel any time on Whop; cancel in the first month and you pay nothing.</span></div>
+    <p style="margin:8px 0 12px;font-size:14px">Secure checkout by Whop, a payment company. Card, Apple Pay or PayPal. 30-day refunds, no account needed.</p>
     <label for="proKey"><b>Got a code from a club, rescue or newsletter? Type it here. Already bought? Enter the email you paid with.</b></label>
-    <div class="row" style="margin-top:6px"><input type="email" id="proKey" placeholder="you@example.com or gift code" style="flex:1 1 220px"><button class="btn ghost" id="btnUnlock">Unlock Pro</button></div>
+    <div class="row" style="margin-top:6px"><input type="text" id="proKey" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@example.com or gift code" style="flex:1 1 220px"><button class="btn ghost" id="btnUnlock">Unlock Pro</button></div>
     <div id="proMsg" style="margin-top:6px"></div>
   </div>
 </section>
@@ -476,9 +479,29 @@ var HL = (function(){
     return out;
   }
 
+  /* CSV export with spreadsheet formula-injection protection */
+  function csvCell(v){ var s = String(v == null ? '' : v); if(/^[=+\-@\t\r]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; }
+  function toCSV(rows){ return rows.map(function(r){ return r.map(csvCell).join(','); }).join('\r\n') + '\r\n'; }
+  function csvTort(t, opt){
+    var a = analyze(t, opt), rows = [['tortoise', 'species', 'date', 'days_in', 'weight_g', 'lost_g', 'lost_pct', 'allowed_loss_g', 'urine', 'status']];
+    if(a.state !== 'setup') rows.push([t.name || '', t.species || '', t.inDate || '', 0, t.w0, 0, 0, 0, 'no', 'start']);
+    a.rows.forEach(function(r){ rows.push([t.name || '', t.species || '', r.d, r.days, r.g, round(r.lossG, 2), round(r.lossPct, 2), round(r.allowedG, 2), r.urine ? 'yes' : 'no', r.state]); });
+    return toCSV(rows);
+  }
+  function csvFridge(f, band, unit){
+    var rows = [['fridge', 'date', 'low_c', 'high_c', 'low_' + (unit === 'F' ? 'f' : 'c'), 'high_' + (unit === 'F' ? 'f' : 'c'), 'status']];
+    (f.temps || []).slice().sort(function(a, b){ return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; }).forEach(function(r){
+      var st = tempState(r.min, r.max, band);
+      var loD = r.min == null ? '' : round(unit === 'F' ? cToF(r.min) : r.min, 1);
+      var hiD = r.max == null ? '' : round(unit === 'F' ? cToF(r.max) : r.max, 1);
+      rows.push([f.name || 'Fridge', r.d, r.min == null ? '' : r.min, r.max == null ? '' : r.max, loD, hiD, st.why || st.state]);
+    });
+    return toCSV(rows);
+  }
+
   return {MONTH: MONTH, GUIDE_PCT_MONTH: GUIDE_PCT_MONTH, TOTAL_AMBER: TOTAL_AMBER, TOTAL_RED: TOTAL_RED, BAND: BAND, COLD_RED: COLD_RED, HOT_RED: HOT_RED,
           valid: valid, numOrNull: numOrNull, addDays: addDays, diff: diff, round: round, cToF: cToF, fToC: fToC, tolerance: tolerance, fit: fit,
-          analyze: analyze, tempState: tempState, tempSummary: tempSummary, parseSensor: parseSensor, clean: clean};
+          analyze: analyze, tempState: tempState, tempSummary: tempSummary, parseSensor: parseSensor, clean: clean, csvTort: csvTort, csvFridge: csvFridge};
 })();
 /*CORE-END*/
 </script>
@@ -820,6 +843,7 @@ function tortHTML(t){
     h += '<div><b>' + (a.pace !== null ? pct(a.pace) : '–') + '</b><span>' + (a.pace !== null ? (a.pace > 1 && (a.why === 'scale' || a.why === 'within') ? 'a month, inside scale error' : 'a month, from all weigh-ins') : 'monthly pace shows after 2 weigh-ins, 14+ days') + '</span></div>';
     h += '<div><b>' + (a.week ? 'Wk ' + a.week : '–') + (a.weeks ? ' / ' + a.weeks : '') + '</b><span>' + (a.woke ? 'woke ' + fmt(a.woke) : a.wake ? 'wake ' + fmt(a.wake) : 'set planned weeks in Edit') + '</span></div>';
     h += '</div>';
+    if(!a.woke) h += '<div class="limits">Start: <b>' + g(t.w0) + '</b> · 8% watch weight: <b>' + g(t.w0 * 0.92) + '</b> · 10% wake limit: <b>' + g(t.w0 * 0.90) + '</b></div>';
   }
   h += verdictHTML(t, a);
   h += chartSVG(t, a);
@@ -839,7 +863,7 @@ function tortHTML(t){
     });
     h += '</tbody></table></div></details>';
   }
-  if(a.state !== 'setup') h += '<div class="row" style="margin-top:12px"><button class="btn small ghost" data-sheet="' + esc(t.id) + '">Print a sheet for the vet</button></div>';
+  if(a.state !== 'setup') h += '<div class="row" style="margin-top:12px"><button class="btn small ghost" data-sheet="' + esc(t.id) + '">' + (t.ex ? 'Preview vet sheet' : isPro() ? 'Print a sheet for the vet' : 'Print a sheet for the vet (Pro)') + '</button><button class="btn small ghost" data-csvt="' + esc(t.id) + '">Download CSV</button></div>';
   return h + '</article>';
 }
 function fridgeHTML(f){
@@ -855,18 +879,19 @@ function fridgeHTML(f){
   h += '<div><label class="f" for="tl-' + esc(f.id) + '">Low °' + S.unit + '</label><input type="number" id="tl-' + esc(f.id) + '" name="min" step="0.1" inputmode="decimal"></div>';
   h += '<div><label class="f" for="th-' + esc(f.id) + '">High °' + S.unit + '</label><input type="number" id="th-' + esc(f.id) + '" name="max" step="0.1" inputmode="decimal"></div>';
   h += '<button class="btn" type="submit">Add reading</button></form>';
-  h += '<div class="row" style="margin-top:8px"><button class="btn small ghost" data-import="' + esc(f.id) + '">Read a thermometer file</button></div>';
+  h += '<div class="row" style="margin-top:8px"><button class="btn small ghost" data-import="' + esc(f.id) + '">' + (isPro() || f.ex ? 'Read a thermometer file' : 'Read a thermometer file (Pro)') + '</button>' + (rows.length ? '<button class="btn small ghost" data-csvf="' + esc(f.id) + '">Download CSV</button>' : '') + '</div>';
   if(rows.length){
-    h += '<details><summary>' + rows.length + ' day' + (rows.length === 1 ? '' : 's') + ' logged</summary><table><thead><tr><th>Day</th><th class="n">Low</th><th class="n">High</th><th></th></tr></thead><tbody>';
+    h += '<details><summary>' + rows.length + ' day' + (rows.length === 1 ? '' : 's') + ' logged</summary><div class="tw"><table><thead><tr><th>Day</th><th class="n">Low</th><th class="n">High</th><th></th></tr></thead><tbody>';
     rows.slice().reverse().slice(0, 60).forEach(function(r){ var x = HL.tempState(r.min, r.max, S.band); h += '<tr><td>' + fmt(r.d) + '</td><td class="n">' + tShow(r.min) + '</td><td class="n">' + tShow(r.max) + '</td><td><button class="x" title="Delete" aria-label="Delete reading of ' + fmt(r.d) + '" data-delt="' + esc(f.id) + '|' + r.d + '">×</button>' + (x.state !== 'ok' ? ' <span class="chip s-' + x.state + '">' + x.why + '</span>' : '') + '</td></tr>'; });
-    h += '</tbody></table></details>';
+    h += '</tbody></table></div></details>';
   }
   return h + '</div>';
 }
 function renderAll(){
   $('exBar').classList.toggle('hide', !S.example);
   renderBackup();
-  $('torts').innerHTML = S.torts.length ? S.torts.map(tortHTML).join('') : '<div class="card"><h2>No tortoise yet</h2><p>Add the tortoise you are hibernating: its weight going into the fridge and the date.</p><button class="btn" data-addt="1">Add my tortoise</button></div>';
+  var noOwnData = !mineT().length && !mineF().some(function(f){ return f.temps.length; });
+  $('torts').innerHTML = S.torts.length ? S.torts.map(tortHTML).join('') : '<div class="card"><h2>No tortoise yet</h2><p>Add the tortoise you are hibernating: its weight going into the fridge and the date.</p><div class="row"><button class="btn" data-addt="1">Add my tortoise</button>' + (noOwnData ? '<button class="btn ghost" data-loadex="1">Load realistic sample</button>' : '') + '</div></div>';
   $('fridges').innerHTML = S.fridges.map(fridgeHTML).join('');
   $('uC').setAttribute('aria-pressed', S.unit === 'C'); $('uF').setAttribute('aria-pressed', S.unit === 'F');
   $('step').value = S.step; $('bandLo').value = tOut(S.band.lo); $('bandHi').value = tOut(S.band.hi);
@@ -902,7 +927,7 @@ function openEd(id){
   $('fFridge').value = t && findF(t.fridge) ? t.fridge : fs[0].id;
   $('btnDel').classList.toggle('hide', !t); $('edMsg').textContent = '';
   var dlg = $('ed'); if(dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
-  setTimeout(function(){ $('fName').focus(); }, 30);
+  setTimeout(function(){ if(document.activeElement === document.body || document.activeElement === dlg) $('fName').focus(); }, 30);
 }
 function closeEd(){ var dlg = $('ed'); if(dlg.close) try{ dlg.close(); }catch(e){} dlg.removeAttribute('open'); editing = null; }
 function saveEd(e){
@@ -945,16 +970,22 @@ function delEd(){
 function formDay(input){ refreshToday(); return input.value === input.defaultValue && input.value < TODAY && input.getAttribute('max') === input.value ? TODAY : input.value; }   // r2 N2: left as drawn on an earlier day
 function addWeigh(form){
   var t = findT(form.getAttribute('data-weigh')); if(!t) return;
-  if(t.ex){ say('This is the example tortoise. Press "Start with my tortoise" to log your own.'); return; }
   var d = formDay(form.d), gg = +form.g.value, ur = form.urine.checked;
   if(!HL.valid(d)){ say('Pick the date you weighed.'); return; }
   if(d > TODAY){ say('That date is in the future.'); return; }
   if(d < t.inDate){ say('That is before it went into the fridge (' + fmt(t.inDate) + '). Change the start date in Edit if that was wrong.'); return; }
   if(!(gg > 0 && gg < 100000)){ say('Type the weight in grams.'); form.g.focus(); return; }
+  if(t.ex){
+    t.weighs = t.weighs.filter(function(w){ return w.d !== d; }); t.weighs.push({d: d, g: gg, urine: ur, note: ''});
+    renderAll(); say('Previewing on the example tortoise (not saved). Press "Start with my tortoise" to save your own.');
+    var exEl = $('t-' + t.id); if(exEl){ var exV = exEl.querySelector('.verdict'); if(exV) exV.scrollIntoView({behavior:'smooth', block:'center'}); }
+    return;
+  }
   if(d === t.inDate && gg !== t.w0){   // a weigh-in on the fridge day is the start weight (r1 #7)
     if(confirm('That is the day it went in. Use ' + g(gg) + ' as its starting weight instead of ' + g(t.w0) + '?')){ t.w0 = gg; started(); save(); renderAll(); say('Starting weight is now ' + g(gg) + '.'); }
     return;
   }
+  if(d === t.inDate && gg === t.w0 && !ur){ say('That already matches the starting weight on ' + fmt(t.inDate) + '.'); return; }
   if(t.w0 && Math.abs(gg - t.w0) / t.w0 > 0.3 && !confirm(g(gg) + ' is far from the ' + g(t.w0) + ' it went in at. Keep it?')) return;
   var old = t.weighs.filter(function(w){ return w.d === d; })[0];
   t.weighs = t.weighs.filter(function(w){ return w.d !== d; }); t.weighs.push({d: d, g: gg, urine: ur, note: ''});
@@ -969,7 +1000,6 @@ function addWeigh(form){
 }
 function addTemp(form){
   var f = findF(form.getAttribute('data-temp')); if(!f) return;
-  if(f.ex){ say('This is the example fridge. Press "Just the fridge for now" or "Start with my tortoise" to log your own.'); return; }
   var d = formDay(form.d), lo = form.min.value === '' ? null : tIn(+form.min.value), hi = form.max.value === '' ? null : tIn(+form.max.value);
   if(!HL.valid(d) || d > TODAY){ say('Pick the day of the reading.'); return; }
   if(lo === null && hi === null){ say('Type the low, the high, or one reading.'); form.min.focus(); return; }
@@ -977,6 +1007,11 @@ function addTemp(form){
   if(S.unit === 'C' && [lo, hi].some(function(v){ return v !== null && v >= 32 && v <= 46; }) && !confirm('Is that °C? A fridge at ' + (hi !== null ? hi : lo) + '°C would be very warm. If you meant °F, press Cancel and switch to °F in Settings.')) return;
   if(S.unit === 'F' && [form.min.value, form.max.value].some(function(v){ return v !== '' && +v <= 15; }) && !confirm('Is that °F? ' + (form.min.value || form.max.value) + '°F is well below freezing. If you meant °C, press Cancel and switch to °C in Settings.')) return;
   if(lo !== null && hi !== null && lo > hi){ var x = lo; lo = hi; hi = x; }
+  if(f.ex){
+    f.temps = f.temps.filter(function(r){ return r.d !== d; }); f.temps.push({d: d, min: lo, max: hi});
+    renderAll(); say('Previewing on the example fridge (not saved). Press "Just the fridge for now" or "Start with my tortoise" to save your own.');
+    return;
+  }
   var old = f.temps.filter(function(r){ return r.d === d; })[0];
   f.temps = f.temps.filter(function(r){ return r.d !== d; }); f.temps.push({d: d, min: lo, max: hi});
   started(); logged(); save(); track('temp-added'); renderAll();
@@ -1010,9 +1045,10 @@ var impText = null, impTarget = null;
 function openImp(fid){
   if(!isPro() && !S.example) return proGate('Reading a thermometer file');
   if(S.example){ say('Start with your own tortoise first, then read your file into your fridge.'); return; }
-  impTarget = fid; impText = null;
+  impTarget = fid; impText = null; IMP = {};
   $('impFridge').innerHTML = mineF().map(function(f){ return '<option value="' + esc(f.id) + '">' + esc(f.name || 'Fridge') + '</option>'; }).join('');
-  $('impFridge').value = fid; $('impMsg').innerHTML = ''; $('impOrder').classList.add('hide');
+  $('impFridge').value = fid; $('impMsg').innerHTML = '';
+  ['impOrder', 'impUnit', 'impCol'].forEach(function(id){ $(id).classList.add('hide'); });
   var dlg = $('imp'); if(dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
 }
 var IMP = {};
@@ -1084,14 +1120,17 @@ document.addEventListener('submit', function(e){
   else if(f.hasAttribute && f.hasAttribute('data-temp')){ e.preventDefault(); addTemp(f); }
 });
 document.addEventListener('click', function(e){
-  var b = e.target.closest ? e.target.closest('[data-edit],[data-addt],[data-delw],[data-delt],[data-sheet],[data-import],[data-fren]') : null; if(!b) return;
+  var b = e.target.closest ? e.target.closest('[data-edit],[data-addt],[data-delw],[data-delt],[data-sheet],[data-import],[data-fren],[data-csvt],[data-csvf],[data-loadex]') : null; if(!b) return;
   if(b.hasAttribute('data-edit')) openEd(b.getAttribute('data-edit'));
   else if(b.hasAttribute('data-addt')) openEd(null);
+  else if(b.hasAttribute('data-loadex')){ S = example(); renderAll(); say('Loaded realistic sample tortoise.'); }
   else if(b.hasAttribute('data-sheet')) sheet(b.getAttribute('data-sheet'));
+  else if(b.hasAttribute('data-csvt')){ var tc = findT(b.getAttribute('data-csvt')); if(!tc) return; var tslug = (tc.name || 'tortoise').replace(/[^A-Za-z0-9-]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'tortoise'; download(tslug + '-weights-' + TODAY + '.csv', HL.csvTort(tc, {step: S.step, today: TODAY}), 'text/csv;charset=utf-8'); uExport(false); }
+  else if(b.hasAttribute('data-csvf')){ var fc = findF(b.getAttribute('data-csvf')); if(!fc) return; var fslug = (fc.name || 'fridge').replace(/[^A-Za-z0-9-]+/g, '-').replace(/^-|-$/g, '').toLowerCase() || 'fridge'; download(fslug + '-temps-' + TODAY + '.csv', HL.csvFridge(fc, S.band, S.unit), 'text/csv;charset=utf-8'); uExport(false); }
   else if(b.hasAttribute('data-import')) openImp(b.getAttribute('data-import'));
   else if(b.hasAttribute('data-fren')){ var fr = findF(b.getAttribute('data-fren')); if(!fr || fr.ex) return; var nn = prompt('Name for this fridge', fr.name || 'Fridge'); if(nn !== null && nn.trim()){ fr.name = nn.trim().slice(0, 60); save(); renderAll(); } }
-  else if(b.hasAttribute('data-delw')){ var p = b.getAttribute('data-delw').split('|'), t = findT(p[0]); if(!t || t.ex) return; var wk = t.weighs.slice(); t.weighs = t.weighs.filter(function(w){ return !(w.d === p[1] && String(w.g) === p[2]); }); save(); renderAll(); say('Deleted the ' + fmt(p[1]) + ' weigh-in.', function(){ var tt = findT(p[0]); if(tt){ tt.weighs = wk; save(); renderAll(); track('undo'); } }); }
-  else if(b.hasAttribute('data-delt')){ var q = b.getAttribute('data-delt').split('|'), f = findF(q[0]); if(!f || f.ex) return; var tk = f.temps.slice(); f.temps = f.temps.filter(function(r){ return r.d !== q[1]; }); save(); renderAll(); say('Deleted the ' + fmt(q[1]) + ' reading.', function(){ var ff = findF(q[0]); if(ff){ ff.temps = tk; save(); renderAll(); track('undo'); } }); }
+  else if(b.hasAttribute('data-delw')){ var p = b.getAttribute('data-delw').split('|'), t = findT(p[0]); if(!t) return; var wk = t.weighs.slice(); t.weighs = t.weighs.filter(function(w){ return !(w.d === p[1] && String(w.g) === p[2]); }); if(!t.ex) save(); renderAll(); say('Deleted the ' + fmt(p[1]) + ' weigh-in.', function(){ var tt = findT(p[0]); if(tt){ tt.weighs = wk; if(!tt.ex) save(); renderAll(); if(!tt.ex) track('undo'); } }); }
+  else if(b.hasAttribute('data-delt')){ var q = b.getAttribute('data-delt').split('|'), f = findF(q[0]); if(!f) return; var tk = f.temps.slice(); f.temps = f.temps.filter(function(r){ return r.d !== q[1]; }); if(!f.ex) save(); renderAll(); say('Deleted the ' + fmt(q[1]) + ' reading.', function(){ var ff = findF(q[0]); if(ff){ ff.temps = tk; if(!ff.ex) save(); renderAll(); if(!ff.ex) track('undo'); } }); }
 });
 $('uC').addEventListener('click', function(){ S.unit = 'C'; save(); renderAll(); });
 $('uF').addEventListener('click', function(){ if(S.unit !== 'F') trackOnce('unit-f'); S.unit = 'F'; save(); renderAll(); });
